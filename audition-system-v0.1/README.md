@@ -8,7 +8,7 @@ applicants sign up, apply to a talent category, and get scored live by an admin 
 
 this is a local school project. there is no deployment or hosting config.
 
-status: phase 1 of the plan (setup, data model, linked list, auth). admin and user screens come in later phases.
+status: phases 1 and 2 of the plan are done (setup, data model, linked list, auth, and the full backend domain). the admin and user screens come in phases 3 and 4.
 
 ## installation
 
@@ -64,6 +64,25 @@ open http://localhost:5173. vite proxies `/api` to the backend on port 4000.
 
 create a row and call `insert_tail` inside one `transaction()` so a half linked row never exists.
 
+### api overview
+
+all routes need a login except signup, login, `/api/health` and `/api/config`. admin routes live under `/api/admin` and need the admin role. lists take `page` and `page_size` (max 100). errors always look like `{ "error": { "code", "message", "details"? } }`.
+
+| area | routes |
+| --- | --- |
+| auth | `POST /api/auth/signup`, `login`, `logout`, `GET /api/auth/me` |
+| events | `GET/POST /api/admin/events`, `PATCH /events/:id`, `POST /events/:id/open`, `/close` |
+| categories | `GET /api/admin/categories`, `POST /events/:id/categories`, `PATCH /categories/:id`, `GET /categories/:id/board` |
+| stages | `POST /categories/:id/stages`, `PATCH`, `DELETE /stages/:id`, `POST /stages/:id/reorder`, `GET /stages/:id/applicants` |
+| applicants | `GET /applicants` (search, filter, sort), `GET /applicants/:id`, then `approve`, `reject`, `callback`, `score`, `flag`, `slot`, `move`, `reorder`, and `POST /applicants/bulk` |
+| notes and messages | `/applicants/:id/notes` (admin only), `/applicants/:id/messages` |
+| reports | `GET /overview`, `GET /export/applicants.csv`, `GET /export/overview.csv`, `GET /audit`, `GET /link-check` |
+| user | `GET /api/events/open`, `GET/POST /api/applications`, `POST /applications/:id/withdraw`, `/applications/:id/messages` |
+| notifications | `GET /api/notifications`, `POST /notifications/:id/read`, `POST /notifications/read-all` |
+| media | `POST /api/uploads` (raw body: jpeg, png, webp, mp4, webm, size limited), `GET /api/media/:name` |
+
+scoring: saving a score auto approves a pending applicant when the score is at or above the stage `pass_score` and the stage still has quota room. that writes an `applicant.approve.auto` audit entry. admins can still approve or reject by hand when a stage is full.
+
 ### tests
 
 ```
@@ -78,4 +97,4 @@ published: 2026-11-22
 
 ## version history
 
-- v0.1: project setup, data model, linked_list module, auth
+- v0.1: project setup, data model, linked_list module, auth, backend domain (events, stages, applicants, scoring, notes, messages, notifications, overview, csv, audit, uploads)
