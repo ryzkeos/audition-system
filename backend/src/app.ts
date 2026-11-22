@@ -6,6 +6,7 @@ import { attach_user, origin_check, require_auth } from './auth/middleware';
 import { admin_routes } from './routes/admin';
 import { auth_routes } from './routes/auth';
 import { password_reset_insecure_stub } from './routes/password_reset_insecure_stub';
+import { user_routes } from './routes/user';
 
 const handle_errors: ErrorRequestHandler = (err, _req, res, _next) => {
   if (err instanceof AppError) {
@@ -52,6 +53,7 @@ export function create_app(db: Db): express.Express {
   app.use('/api/auth/password-reset', password_reset_insecure_stub(db));
   app.use('/api/auth', auth_routes(db));
   app.use('/api/admin', require_auth, admin_routes(db));
+  app.use('/api', require_auth, user_routes(db));
 
   app.use('/api', (_req, _res, next) => {
     next(new AppError(404, 'not_found', 'route not found'));
