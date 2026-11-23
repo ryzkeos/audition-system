@@ -1,4 +1,4 @@
-# audition-system
+# AudiSys
 
 a school audition platform built around a clean linked list design.
 
