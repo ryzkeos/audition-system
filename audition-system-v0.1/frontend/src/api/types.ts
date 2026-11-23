@@ -184,3 +184,27 @@ export interface ApplicantQuery {
   page?: number;
   page_size?: number;
 }
+
+export interface UserApplication {
+  id: number;
+  category_id: number;
+  category_name: string;
+  stage_id: number;
+  stage_name: string;
+  name: string;
+  talent: string;
+  media_url: string | null;
+  status: Status;
+  reject_reason: string | null;
+  score: number | null;
+  audition_slot: string | null;
+  created_at: string;
+}
+
+export interface OpenEvent {
+  id: number;
+  name: string;
+  open_date: string | null;
+  close_date: string | null;
+  categories: Category[];
+}
