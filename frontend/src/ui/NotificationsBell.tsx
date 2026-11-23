@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { admin_api } from '../api/admin';
-import { format_datetime } from '../lib/format';
+import { format_datetime, title_case } from '../lib/format';
 import { useAsync } from '../lib/useAsync';
 import { Icon } from './Icon';
 import { Modal } from './Modal';
@@ -32,24 +32,24 @@ function NotificationList({ onChanged }: { onChanged: () => void }) {
 
   if (list.error && !list.data) return <ErrorState message={list.error} onRetry={list.reload} />;
   if (!list.data) return <SkeletonBlock rows={3} height="3.5rem" />;
-  if (list.data.items.length === 0) return <EmptyState title="no notifications yet" />;
+  if (list.data.items.length === 0) return <EmptyState title="No Notifications Yet" />;
 
   return (
     <>
       <button type="button" className="btn btn-quiet btn-sm" onClick={() => void read_all()} disabled={list.data.unread === 0}>
-        mark all as read
+        Mark All as Read
       </button>
       <ul className="notice-list">
         {list.data.items.map((n) => (
           <li key={n.id} className="notice-item" data-unread={n.read === 0 ? 'true' : undefined}>
-            <span>{n.body}</span>
+            <span>{title_case(n.body)}</span>
             <span className="muted">
               {format_datetime(n.created_at)}
-              {n.read === 0 ? ' (unread)' : ''}
+              {n.read === 0 ? ' (Unread)' : ''}
             </span>
             {n.read === 0 ? (
               <button type="button" className="btn btn-quiet btn-sm" onClick={() => void read(n.id)}>
-                mark as read
+                Mark as Read
               </button>
             ) : null}
           </li>
@@ -82,7 +82,7 @@ export function NotificationsBell() {
         <button
           type="button"
           className="btn btn-quiet btn-icon"
-          aria-label={unread > 0 ? `notifications, ${unread} unread` : 'notifications'}
+          aria-label={unread > 0 ? `Notifications, ${unread} Unread` : 'Notifications'}
           aria-haspopup="dialog"
           onClick={() => setOpen(true)}
         >
@@ -96,7 +96,7 @@ export function NotificationsBell() {
       </div>
       {open ? (
         <Modal
-          title="notifications"
+          title="Notifications"
           onClose={() => {
             setOpen(false);
             refresh();

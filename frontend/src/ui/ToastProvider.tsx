@@ -43,7 +43,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             <button
               type="button"
               className="btn btn-quiet btn-icon"
-              aria-label="dismiss notification"
+              aria-label="Dismiss Notification"
               onClick={() => dismiss(toast.id)}
             >
               <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">

@@ -42,8 +42,8 @@ function use_debounced(value: string, delay: number): string {
 
 function ChainStrip({ stages }: { stages: Stage[] }) {
   return (
-    <ol className="chain" aria-label="stage linked list, head to tail">
-      <li className="chain-null">head</li>
+    <ol className="chain" aria-label="Stage Linked List, Head to Tail">
+      <li className="chain-null">Head</li>
       {stages.map((stage) => (
         <li key={stage.id} className="chain-item" style={{ display: 'contents' }}>
           <span className="chain-link" aria-hidden="true">
@@ -55,8 +55,8 @@ function ChainStrip({ stages }: { stages: Stage[] }) {
               <strong>{stage.name}</strong>
               <br />
               <span className="chain-null">
-                #{stage.id} prev {stage.prev_id === null ? 'null' : `#${stage.prev_id}`} next{' '}
-                {stage.next_id === null ? 'null' : `#${stage.next_id}`}
+                #{stage.id} Prev {stage.prev_id === null ? 'Null' : `#${stage.prev_id}`} Next{' '}
+                {stage.next_id === null ? 'Null' : `#${stage.next_id}`}
               </span>
             </span>
           </span>
@@ -66,7 +66,7 @@ function ChainStrip({ stages }: { stages: Stage[] }) {
         <span className="chain-link" aria-hidden="true">
           <Icon name="arrow-right" size={16} />
         </span>
-        <span className="chain-null">tail</span>
+        <span className="chain-null">Tail</span>
       </li>
     </ol>
   );
@@ -112,7 +112,7 @@ export function BoardPage() {
       await action();
       done(message);
     } catch (err) {
-      toast.push('error', err instanceof Error ? err.message : 'something went wrong');
+      toast.push('error', err instanceof Error ? err.message : 'Something Went Wrong');
     }
   }
 
@@ -133,7 +133,7 @@ export function BoardPage() {
     else if (key === 'approve') void run(() => admin_api.approve(card.id), `${card.name} approved`);
     else if (key === 'callback') void run(() => admin_api.call_back(card.id), `${card.name} called back`);
     else if (key === 'flag') {
-      void run(() => admin_api.flag(card.id, !card.is_flagged), card.is_flagged ? 'flag removed' : 'applicant flagged');
+      void run(() => admin_api.flag(card.id, !card.is_flagged), card.is_flagged ? 'Flag Removed' : 'Applicant Flagged');
     } else setDialog({ kind: key as DialogKind, picked });
   }
 
@@ -146,24 +146,24 @@ export function BoardPage() {
       setSelected(new Set());
       done(`${result.processed} applicants updated`);
     } catch (err) {
-      toast.push('error', err instanceof Error ? err.message : 'something went wrong');
+      toast.push('error', err instanceof Error ? err.message : 'Something Went Wrong');
     }
   }
 
   function actions_for(card: Card): MenuAction[] {
     const withdrawn = card.status === 'withdrawn';
     return [
-      { key: 'details', label: 'view details' },
-      { key: 'reorder', label: 'reorder in stage' },
-      { key: 'approve', label: 'approve', disabled: withdrawn || card.status === 'approved' },
-      { key: 'reject', label: 'reject', danger: true, disabled: withdrawn || card.status === 'rejected' },
-      ...(card.status === 'rejected' ? [{ key: 'callback', label: 'call back to pending' }] : []),
-      { key: 'move', label: 'move to another stage' },
-      { key: 'score', label: 'enter score', disabled: withdrawn },
-      { key: 'note', label: 'add private note' },
-      { key: 'slot', label: 'schedule audition slot', disabled: withdrawn },
-      { key: 'flag', label: card.is_flagged ? 'remove flag' : 'flag applicant' },
-      { key: 'message', label: 'message applicant' },
+      { key: 'details', label: 'View Details' },
+      { key: 'reorder', label: 'Reorder in Stage' },
+      { key: 'approve', label: 'Approve', disabled: withdrawn || card.status === 'approved' },
+      { key: 'reject', label: 'Reject', danger: true, disabled: withdrawn || card.status === 'rejected' },
+      ...(card.status === 'rejected' ? [{ key: 'callback', label: 'Call Back to Pending' }] : []),
+      { key: 'move', label: 'Move to Another Stage' },
+      { key: 'score', label: 'Enter Score', disabled: withdrawn },
+      { key: 'note', label: 'Add Private Note' },
+      { key: 'slot', label: 'Schedule Audition Slot', disabled: withdrawn },
+      { key: 'flag', label: card.is_flagged ? 'Remove Flag' : 'Flag Applicant' },
+      { key: 'message', label: 'Message Applicant' },
     ];
   }
 
@@ -173,14 +173,14 @@ export function BoardPage() {
   return (
     <main className="page page-wide">
       <div className="page-head">
-        <h1>stage board</h1>
+        <h1>Stage Board</h1>
         <button
           type="button"
           className="btn"
           disabled={!category_id}
           onClick={() => setStageForm({})}
         >
-          <Icon name="plus" /> add stage
+          <Icon name="plus" /> Add Stage
         </button>
       </div>
 
@@ -189,12 +189,12 @@ export function BoardPage() {
       ) : !categories.data ? (
         <SkeletonBlock rows={2} />
       ) : categories.data.length === 0 ? (
-        <EmptyState title="no talent categories yet" hint="create an event and a category on the events page first" />
+        <EmptyState title="No Talent Categories Yet" hint="Create an Event and a Category on the Events Page First" />
       ) : (
         <>
           <div className="toolbar">
             <SelectField
-              label="talent category"
+              label="Talent Category"
               value={category_id}
               options={categories.data.map((c) => ({ value: c.id, label: c.name }))}
               onChange={(e) => {
@@ -203,20 +203,20 @@ export function BoardPage() {
               }}
             />
             <SelectField
-              label="status"
+              label="Status"
               value={status}
               options={[
-                { value: '', label: 'all statuses' },
-                { value: 'pending', label: 'pending' },
-                { value: 'approved', label: 'approved' },
-                { value: 'rejected', label: 'rejected' },
-                { value: 'withdrawn', label: 'withdrawn' },
+                { value: '', label: 'All Statuses' },
+                { value: 'pending', label: 'Pending' },
+                { value: 'approved', label: 'Approved' },
+                { value: 'rejected', label: 'Rejected' },
+                { value: 'withdrawn', label: 'Withdrawn' },
               ]}
               onChange={(e) => setStatus(e.target.value as Status | '')}
             />
-            <FloatField label="search name or talent" type="search" value={q_input} onChange={(e) => setQInput(e.target.value)} />
+            <FloatField label="Search Name or Talent" type="search" value={q_input} onChange={(e) => setQInput(e.target.value)} />
           </div>
-          {event_name ? <p className="muted">event: {event_name}</p> : null}
+          {event_name ? <p className="muted">Event: {event_name}</p> : null}
 
           {board.error && !board.data ? (
             <ErrorState message={board.error} onRetry={board.reload} />
@@ -224,11 +224,11 @@ export function BoardPage() {
             <SkeletonBlock rows={3} height="6rem" />
           ) : stages.length === 0 ? (
             <EmptyState
-              title="no stages in this category"
-              hint="stages group applicants inside a category"
+              title="No Stages in This Category"
+              hint="Stages Group Applicants Inside a Category"
               action={
                 <button type="button" className="btn" onClick={() => setStageForm({})}>
-                  add the first stage
+                  Add the First Stage
                 </button>
               }
             />
@@ -249,7 +249,7 @@ export function BoardPage() {
                     onToggle={toggle}
                     onOpen={(card) => setPicked({ card, stage })}
                     onReorder={(card_id, position) =>
-                      void run(() => admin_api.reorder(card_id, position), `moved to position ${position}`)
+                      void run(() => admin_api.reorder(card_id, position), `Moved to Position ${position}`)
                     }
                     onEdit={(s) => setStageForm({ stage: s })}
                     onDelete={setStageDelete}
@@ -263,25 +263,25 @@ export function BoardPage() {
           )}
 
           {selected.size > 0 ? (
-            <div className="bulk-bar" role="region" aria-label="bulk actions">
-              <strong>{selected.size} selected</strong>
+            <div className="bulk-bar" role="region" aria-label="Bulk Actions">
+              <strong>{selected.size} Selected</strong>
               <button type="button" className="btn btn-sm" onClick={() => void bulk_simple('approve')}>
-                approve
+                Approve
               </button>
               <button type="button" className="btn btn-sm btn-danger" onClick={() => setBulk('reject')}>
-                reject
+                Reject
               </button>
               <button type="button" className="btn btn-sm btn-quiet" onClick={() => setBulk('move')}>
-                move
+                Move
               </button>
               <button type="button" className="btn btn-sm btn-quiet" onClick={() => void bulk_simple('flag', true)}>
-                flag
+                Flag
               </button>
               <button type="button" className="btn btn-sm btn-quiet" onClick={() => void bulk_simple('flag', false)}>
-                unflag
+                Unflag
               </button>
               <button type="button" className="btn btn-sm btn-quiet" onClick={() => setSelected(new Set())}>
-                clear
+                Clear
               </button>
             </div>
           ) : null}
@@ -350,13 +350,13 @@ export function BoardPage() {
 
       {stage_delete ? (
         <ConfirmModal
-          title={`delete ${stage_delete.name}`}
-          message="the stage is unlinked from the chain and kept in history. it must be empty first."
-          confirm_label="delete stage"
+          title={`Delete ${stage_delete.name}`}
+          message="The Stage Is Unlinked From the Chain and Kept in History. It Must Be Empty First."
+          confirm_label="Delete Stage"
           danger
           onConfirm={async () => {
             await admin_api.delete_stage(stage_delete.id);
-            done('stage deleted');
+            done('Stage Deleted');
           }}
           onClose={() => setStageDelete(null)}
         />

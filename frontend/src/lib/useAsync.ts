@@ -31,7 +31,7 @@ export function useAsync<T>(load: () => Promise<T>, deps: readonly unknown[]): A
       })
       .catch((err: unknown) => {
         if (id !== latest.current) return;
-        setError(err instanceof ApiError ? err.message : 'something went wrong');
+        setError(err instanceof ApiError ? err.message : 'Something Went Wrong');
         setLoading(false);
       });
   }, [...deps, tick]);

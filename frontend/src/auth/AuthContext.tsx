@@ -35,7 +35,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setStatus('ready');
       })
       .catch((err: unknown) => {
-        setError(err instanceof ApiError ? err.message : 'something went wrong');
+        setError(err instanceof ApiError ? err.message : 'Something Went Wrong');
         setStatus('error');
       });
   }, []);

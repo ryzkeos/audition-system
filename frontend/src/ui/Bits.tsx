@@ -21,9 +21,9 @@ export function StatusBadge({ status }: { status: Status }) {
 export function FlagMark({ flagged }: { flagged: boolean }) {
   if (!flagged) return null;
   return (
-    <span className="flag-mark" title="flagged">
+    <span className="flag-mark" title="Flagged">
       <Icon name="flag" size={14} />
-      <span className="sr-only">flagged</span>
+      <span className="sr-only">Flagged</span>
     </span>
   );
 }
@@ -56,13 +56,13 @@ export function QuotaBar({ approved, quota }: { approved: number; quota: number 
         aria-valuemin={0}
         aria-valuemax={quota}
         aria-valuenow={Math.min(approved, quota)}
-        aria-label={`${approved} of ${quota} slots approved`}
+        aria-label={`${approved} of ${quota} Slots Approved`}
       >
         <div className="quota-fill" style={{ width: `${pct}%` }} />
       </div>
       <span className="muted">
         {approved}/{quota}
-        {approved >= quota ? ' full' : ''}
+        {approved >= quota ? ' Full' : ''}
       </span>
     </div>
   );

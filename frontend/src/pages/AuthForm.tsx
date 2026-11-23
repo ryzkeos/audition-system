@@ -36,7 +36,7 @@ export function AuthForm({ mode, password_reset_enabled }: AuthFormProps) {
       } else if (err instanceof ApiError && err.status === 0) {
         toast.push('error', err.message);
       } else {
-        setErrors({ form: err instanceof ApiError ? err.message : 'something went wrong' });
+        setErrors({ form: err instanceof ApiError ? err.message : 'Something Went Wrong' });
       }
       setBusy(false);
     }
@@ -45,14 +45,14 @@ export function AuthForm({ mode, password_reset_enabled }: AuthFormProps) {
   return (
     <main className="page">
       <form className="card form" onSubmit={submit} noValidate>
-        <h1>{is_login ? 'log in' : 'create account'}</h1>
+        <h1>{is_login ? 'Log In' : 'Create Account'}</h1>
         {errors.form ? (
           <p className="form-error" role="alert">
             {errors.form}
           </p>
         ) : null}
         <FloatField
-          label="email"
+          label="Email"
           type="email"
           autoComplete="email"
           value={email}
@@ -60,7 +60,7 @@ export function AuthForm({ mode, password_reset_enabled }: AuthFormProps) {
           onChange={(e) => setEmail(e.target.value)}
         />
         <FloatField
-          label="password"
+          label="Password"
           type="password"
           autoComplete={is_login ? 'current-password' : 'new-password'}
           value={password}
@@ -68,22 +68,22 @@ export function AuthForm({ mode, password_reset_enabled }: AuthFormProps) {
           onChange={(e) => setPassword(e.target.value)}
         />
         <button type="submit" className="btn" disabled={busy}>
-          {busy ? 'please wait' : is_login ? 'log in' : 'sign up'}
+          {busy ? 'Please Wait' : is_login ? 'Log In' : 'Sign Up'}
         </button>
         <p className="muted">
           {is_login ? (
             <>
-              no account? <Link to="/signup">sign up</Link>
+              No Account? <Link to="/signup">Sign Up</Link>
             </>
           ) : (
             <>
-              have an account? <Link to="/login">log in</Link>
+              Have an Account? <Link to="/login">Log In</Link>
             </>
           )}
         </p>
         {is_login && password_reset_enabled ? (
           <p className="muted">
-            <Link to="/forgot-password">forgot password (insecure draft)</Link>
+            <Link to="/forgot-password">Forgot Password (Insecure Draft)</Link>
           </p>
         ) : null}
       </form>
