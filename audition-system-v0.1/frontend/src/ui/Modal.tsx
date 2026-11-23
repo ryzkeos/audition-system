@@ -5,6 +5,8 @@ import { Icon } from './Icon';
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
+const open_modals: object[] = [];
+
 interface ModalProps {
   title: string;
   onClose: () => void;
@@ -30,34 +32,47 @@ export function Modal({ title, onClose, children, footer, variant = 'dialog', wi
       const first = preferred ?? root.querySelector<HTMLElement>('.modal-body input, .modal-body textarea, .modal-body select, .modal-body button');
       (first ?? root).focus();
     }
+    const token = {};
+    open_modals.push(token);
+
+    function on_keydown(event: KeyboardEvent) {
+      if (open_modals[open_modals.length - 1] !== token) return;
+      if (event.key === 'Escape') {
+        event.stopPropagation();
+        close_ref.current();
+        return;
+      }
+      const el = panel.current;
+      if (event.key !== 'Tab' || !el) return;
+      const items = Array.from(el.querySelectorAll<HTMLElement>(FOCUSABLE));
+      if (items.length === 0) {
+        event.preventDefault();
+        return;
+      }
+      const first = items[0] as HTMLElement;
+      const last = items[items.length - 1] as HTMLElement;
+      const active = document.activeElement;
+      if (!el.contains(active)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      } else if (event.shiftKey && active === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && active === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    document.addEventListener('keydown', on_keydown);
     return () => {
+      document.removeEventListener('keydown', on_keydown);
+      const index = open_modals.indexOf(token);
+      if (index >= 0) open_modals.splice(index, 1);
       document.body.style.overflow = original_overflow;
       previous?.focus();
     };
   }, []);
-
-  function on_keydown(event: React.KeyboardEvent<HTMLDivElement>) {
-    if (event.key === 'Escape') {
-      event.stopPropagation();
-      close_ref.current();
-      return;
-    }
-    if (event.key !== 'Tab' || !panel.current) return;
-    const items = Array.from(panel.current.querySelectorAll<HTMLElement>(FOCUSABLE));
-    if (items.length === 0) {
-      event.preventDefault();
-      return;
-    }
-    const first = items[0] as HTMLElement;
-    const last = items[items.length - 1] as HTMLElement;
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
-    }
-  }
 
   return createPortal(
     <div className="modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
@@ -68,7 +83,6 @@ export function Modal({ title, onClose, children, footer, variant = 'dialog', wi
         aria-modal="true"
         aria-labelledby={title_id}
         tabIndex={-1}
-        onKeyDown={on_keydown}
       >
         <header className="modal-header">
           <h2 id={title_id}>{title}</h2>
