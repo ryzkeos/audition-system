@@ -1,0 +1,136 @@
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import { Icon } from './Icon';
+
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+interface ModalProps {
+  title: string;
+  onClose: () => void;
+  children: ReactNode;
+  footer?: ReactNode;
+  variant?: 'dialog' | 'sheet';
+  wide?: boolean;
+}
+
+export function Modal({ title, onClose, children, footer, variant = 'dialog', wide = false }: ModalProps) {
+  const title_id = useId();
+  const panel = useRef<HTMLDivElement | null>(null);
+  const close_ref = useRef(onClose);
+  close_ref.current = onClose;
+
+  useEffect(() => {
+    const previous = document.activeElement as HTMLElement | null;
+    const original_overflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const root = panel.current;
+    if (root) {
+      const preferred = root.querySelector<HTMLElement>('[data-autofocus]');
+      const first = preferred ?? root.querySelector<HTMLElement>('.modal-body input, .modal-body textarea, .modal-body select, .modal-body button');
+      (first ?? root).focus();
+    }
+    return () => {
+      document.body.style.overflow = original_overflow;
+      previous?.focus();
+    };
+  }, []);
+
+  function on_keydown(event: React.KeyboardEvent<HTMLDivElement>) {
+    if (event.key === 'Escape') {
+      event.stopPropagation();
+      close_ref.current();
+      return;
+    }
+    if (event.key !== 'Tab' || !panel.current) return;
+    const items = Array.from(panel.current.querySelectorAll<HTMLElement>(FOCUSABLE));
+    if (items.length === 0) {
+      event.preventDefault();
+      return;
+    }
+    const first = items[0] as HTMLElement;
+    const last = items[items.length - 1] as HTMLElement;
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+
+  return createPortal(
+    <div className="modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div
+        ref={panel}
+        className={`modal modal-${variant}${wide ? ' modal-wide' : ''}`}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={title_id}
+        tabIndex={-1}
+        onKeyDown={on_keydown}
+      >
+        <header className="modal-header">
+          <h2 id={title_id}>{title}</h2>
+          <button type="button" className="btn btn-quiet btn-icon" aria-label="close dialog" onClick={onClose}>
+            <Icon name="close" />
+          </button>
+        </header>
+        <div className="modal-body">{children}</div>
+        {footer ? <footer className="modal-footer">{footer}</footer> : null}
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
+interface ConfirmProps {
+  title: string;
+  message: string;
+  confirm_label: string;
+  danger?: boolean;
+  onConfirm: () => Promise<void>;
+  onClose: () => void;
+}
+
+export function ConfirmModal({ title, message, confirm_label, danger, onConfirm, onClose }: ConfirmProps) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function confirm() {
+    if (busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await onConfirm();
+      onClose();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'something went wrong, please try again');
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Modal
+      title={title}
+      onClose={onClose}
+      footer={
+        <>
+          <button type="button" className="btn btn-quiet" onClick={onClose} disabled={busy}>
+            cancel
+          </button>
+          <button type="button" className={`btn${danger ? ' btn-danger' : ''}`} onClick={confirm} disabled={busy} data-autofocus>
+            {busy ? 'please wait' : confirm_label}
+          </button>
+        </>
+      }
+    >
+      <p>{message}</p>
+      {error ? (
+        <p className="form-error" role="alert">
+          {error}
+        </p>
+      ) : null}
+    </Modal>
+  );
+}
