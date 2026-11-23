@@ -23,14 +23,14 @@ export function MessagesDialog({ target, onClose }: { target: UserApplication; o
       thread.set_data({ messages: result.messages });
       setText('');
     } catch (err) {
-      toast.push('error', err instanceof Error ? err.message : 'could not send, please try again');
+      toast.push('error', err instanceof Error ? err.message : 'Could Not Send, Please Try Again');
     } finally {
       setBusy(false);
     }
   }
 
   return (
-    <Modal title={`messages for ${target.name}`} onClose={onClose}>
+    <Modal title={`Messages for ${target.name}`} onClose={onClose}>
       {thread.error && !thread.data ? (
         <ErrorState message={thread.error} onRetry={thread.reload} />
       ) : !thread.data ? (
@@ -39,22 +39,22 @@ export function MessagesDialog({ target, onClose }: { target: UserApplication; o
         <>
           <div className="thread" aria-live="polite">
             {thread.data.messages.length === 0 ? (
-              <p className="muted">no messages yet. write to the judges below.</p>
+              <p className="muted">No Messages Yet. Write to the Judges Below.</p>
             ) : (
               thread.data.messages.map((m) => (
                 <div key={m.id} className="bubble" data-side={m.sender_role === 'admin' ? 'them' : 'mine'}>
                   <p>{m.body}</p>
                   <span className="muted">
-                    {m.sender_role === 'admin' ? 'judge' : 'you'}, {format_datetime(m.created_at)}
+                    {m.sender_role === 'admin' ? 'Judge' : 'You'}, {format_datetime(m.created_at)}
                   </span>
                 </div>
               ))
             )}
           </div>
           <form className="form" onSubmit={submit} noValidate>
-            <TextAreaField label="your message" value={text} maxLength={2000} onChange={(e) => setText(e.target.value)} />
+            <TextAreaField label="Your Message" value={text} maxLength={2000} onChange={(e) => setText(e.target.value)} />
             <button type="submit" className="btn" disabled={busy || text.trim() === ''}>
-              {busy ? 'sending' : 'send message'}
+              {busy ? 'Sending' : 'Send Message'}
             </button>
           </form>
         </>

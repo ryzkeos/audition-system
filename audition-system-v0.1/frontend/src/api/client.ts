@@ -1,3 +1,5 @@
+import { title_case } from '../lib/format';
+
 export class ApiError extends Error {
   status: number;
   code: string;
@@ -30,7 +32,7 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
       credentials: 'same-origin',
     });
   } catch {
-    throw new ApiError(0, 'network', 'cannot reach the server, check your connection and retry');
+    throw new ApiError(0, 'network', 'Cannot Reach the Server, Check Your Connection and Retry');
   }
 
   let payload: unknown = null;
@@ -45,7 +47,7 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
     throw new ApiError(
       response.status,
       error?.code ?? 'unknown',
-      error?.message ?? 'something went wrong, please try again',
+      title_case(error?.message ?? 'Something Went Wrong, Please Try Again'),
       error?.details?.field,
     );
   }

@@ -7,7 +7,7 @@ import { Icon } from '../../ui/Icon';
 import { Pagination } from '../../ui/Pagination';
 import { EmptyState, ErrorState, SkeletonBlock } from '../../ui/States';
 import { useToast } from '../../ui/ToastProvider';
-import { format_datetime } from '../../lib/format';
+import { STATUS_LABEL, format_datetime } from '../../lib/format';
 
 type ListStatus = 'pending' | 'approved' | 'rejected';
 
@@ -32,7 +32,14 @@ function CountCells({ counts }: { counts: StageCounts }) {
   );
 }
 
-const COUNT_HEADS = ['total', 'pending', 'approved', 'rejected', 'withdrawn'];
+const COUNT_HEADS = ['total', 'pending', 'approved', 'rejected', 'withdrawn'] as const;
+const COUNT_LABEL: Record<(typeof COUNT_HEADS)[number], string> = {
+  total: 'Total',
+  pending: 'Pending',
+  approved: 'Approved',
+  rejected: 'Rejected',
+  withdrawn: 'Withdrawn',
+};
 
 export function OverviewPage() {
   const toast = useToast();
@@ -47,11 +54,11 @@ export function OverviewPage() {
   async function call_back(id: number, name: string) {
     try {
       await admin_api.call_back(id);
-      toast.push('success', `${name} called back to the tail of their stage`);
+      toast.push('success', `${name} Called Back to the Tail of Their Stage`);
       list.reload();
       overview.reload();
     } catch (err) {
-      toast.push('error', err instanceof Error ? err.message : 'something went wrong');
+      toast.push('error', err instanceof Error ? err.message : 'Something Went Wrong');
     }
   }
 
@@ -60,9 +67,9 @@ export function OverviewPage() {
   return (
     <main className="page page-wide">
       <div className="page-head">
-        <h1>system overview</h1>
+        <h1>System Overview</h1>
         <a className="btn btn-quiet" href={admin_api.overview_csv_url()} download="overview.csv">
-          <Icon name="download" /> export csv
+          <Icon name="download" /> Export CSV
         </a>
       </div>
 
@@ -73,23 +80,23 @@ export function OverviewPage() {
       ) : (
         <>
           <div className="stats-grid">
-            <Stat label="total applications" value={data.totals.total} />
-            <Stat label="pending" value={data.totals.pending} />
-            <Stat label="approved" value={data.totals.approved} />
-            <Stat label="rejected" value={data.totals.rejected} />
-            <Stat label="withdrawn" value={data.totals.withdrawn} />
+            <Stat label="Total Applications" value={data.totals.total} />
+            <Stat label="Pending" value={data.totals.pending} />
+            <Stat label="Approved" value={data.totals.approved} />
+            <Stat label="Rejected" value={data.totals.rejected} />
+            <Stat label="Withdrawn" value={data.totals.withdrawn} />
           </div>
 
           <section className="section">
-            <h2>by category</h2>
-            <TableWrap label="applications by category">
+            <h2>By Category</h2>
+            <TableWrap label="Applications by Category">
               <table>
                 <thead>
                   <tr>
-                    <th>category</th>
+                    <th>Category</th>
                     {COUNT_HEADS.map((h) => (
                       <th key={h} className="num">
-                        {h}
+                        {COUNT_LABEL[h]}
                       </th>
                     ))}
                   </tr>
@@ -107,17 +114,17 @@ export function OverviewPage() {
           </section>
 
           <section className="section">
-            <h2>by stage and quota progress</h2>
-            <TableWrap label="applications by stage">
+            <h2>By Stage and Quota Progress</h2>
+            <TableWrap label="Applications by Stage">
               <table>
                 <thead>
                   <tr>
-                    <th>category</th>
-                    <th>stage</th>
-                    <th>quota progress</th>
+                    <th>Category</th>
+                    <th>Stage</th>
+                    <th>Quota Progress</th>
                     {COUNT_HEADS.map((h) => (
                       <th key={h} className="num">
-                        {h}
+                        {COUNT_LABEL[h]}
                       </th>
                     ))}
                   </tr>
@@ -143,8 +150,8 @@ export function OverviewPage() {
       )}
 
       <section className="section">
-        <h2>applications by status</h2>
-        <div className="tabs" role="tablist" aria-label="status lists">
+        <h2>Applications by Status</h2>
+        <div className="tabs" role="tablist" aria-label="Status Lists">
           {(['rejected', 'pending', 'approved'] as ListStatus[]).map((t) => (
             <button
               key={t}
@@ -157,7 +164,7 @@ export function OverviewPage() {
                 setPage(1);
               }}
             >
-              {t}
+              {STATUS_LABEL[t]}
               {data ? ` (${data.totals[t]})` : ''}
             </button>
           ))}
@@ -168,21 +175,21 @@ export function OverviewPage() {
         ) : !list.data ? (
           <SkeletonBlock rows={4} height="2.5rem" />
         ) : list.data.items.length === 0 ? (
-          <EmptyState title={`no ${tab} applications`} />
+          <EmptyState title={`No ${STATUS_LABEL[tab]} Applications`} />
         ) : (
           <>
-            <TableWrap label={`${tab} applications`}>
+            <TableWrap label={`${STATUS_LABEL[tab]} Applications`}>
               <table>
                 <thead>
                   <tr>
-                    <th>name</th>
-                    <th>category</th>
-                    <th>stage</th>
-                    <th>status</th>
-                    {tab === 'rejected' ? <th>reason</th> : <th>updated</th>}
+                    <th>Name</th>
+                    <th>Category</th>
+                    <th>Stage</th>
+                    <th>Status</th>
+                    {tab === 'rejected' ? <th>Reason</th> : <th>Updated</th>}
                     {tab === 'rejected' ? (
                       <th>
-                        <span className="sr-only">call back</span>
+                        <span className="sr-only">Call Back</span>
                       </th>
                     ) : null}
                   </tr>
@@ -199,7 +206,7 @@ export function OverviewPage() {
                       {tab === 'rejected' ? (
                         <td>
                           <span className="cell-trunc" title={row.reject_reason ?? ''}>
-                            {row.reject_reason ?? 'no reason'}
+                            {row.reject_reason ?? 'No Reason'}
                           </span>
                         </td>
                       ) : (
@@ -208,7 +215,7 @@ export function OverviewPage() {
                       {tab === 'rejected' ? (
                         <td>
                           <button type="button" className="btn btn-sm" onClick={() => void call_back(row.id, row.name)}>
-                            call back
+                            Call Back
                           </button>
                         </td>
                       ) : null}

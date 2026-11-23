@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 export function SkeletonBlock({ rows = 3, height = '3rem' }: { rows?: number; height?: string }) {
   return (
-    <div className="skeleton-stack" aria-busy="true" aria-label="loading">
+    <div className="skeleton-stack" aria-busy="true" aria-label="Loading">
       {Array.from({ length: rows }, (_, i) => (
         <span key={i} className="skeleton" style={{ height }} />
       ))}
@@ -23,10 +23,10 @@ export function EmptyState({ title, hint, action }: { title: string; hint?: stri
 export function ErrorState({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
     <div className="state-box" role="alert">
-      <strong>something went wrong</strong>
+      <strong>Something Went Wrong</strong>
       <span className="muted">{message}</span>
       <button type="button" className="btn" onClick={onRetry}>
-        retry
+        Retry
       </button>
     </div>
   );
