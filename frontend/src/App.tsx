@@ -5,6 +5,15 @@ import { AuthProvider, useAuth } from './auth/AuthContext';
 import { AuthForm } from './pages/AuthForm';
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
 import { HomePage } from './pages/HomePage';
+import { AdminLayout } from './pages/admin/AdminLayout';
+import { ApplicantsPage } from './pages/admin/ApplicantsPage';
+import { AuditPage } from './pages/admin/AuditPage';
+import { BoardPage } from './pages/admin/BoardPage';
+import { EventsPage } from './pages/admin/EventsPage';
+import { LinkCheckPage } from './pages/admin/LinkCheckPage';
+import { OverviewPage } from './pages/admin/OverviewPage';
+import { UsersPage } from './pages/admin/UsersPage';
+import { NotificationsBell } from './ui/NotificationsBell';
 import { ThemeProvider, ThemeToggle } from './ui/ThemeProvider';
 import { ToastProvider, useToast } from './ui/ToastProvider';
 
@@ -27,6 +36,7 @@ function Shell({ children }: { children: ReactNode }) {
           audition-system
         </Link>
         <div className="app-actions">
+          {user ? <NotificationsBell /> : null}
           <ThemeToggle />
           {user ? (
             <button type="button" className="btn btn-quiet" onClick={sign_out}>
@@ -108,6 +118,23 @@ function Routed() {
           path="/signup"
           element={status === 'loading' ? <Gate>{null}</Gate> : <AuthForm mode="signup" password_reset_enabled={reset_enabled} />}
         />
+        <Route
+          path="/admin"
+          element={
+            <Gate>
+              <AdminLayout />
+            </Gate>
+          }
+        >
+          <Route index element={<Navigate to="board" replace />} />
+          <Route path="board" element={<BoardPage />} />
+          <Route path="applicants" element={<ApplicantsPage />} />
+          <Route path="overview" element={<OverviewPage />} />
+          <Route path="events" element={<EventsPage />} />
+          <Route path="audit" element={<AuditPage />} />
+          <Route path="link-check" element={<LinkCheckPage />} />
+          <Route path="users" element={<UsersPage />} />
+        </Route>
         <Route path="/forgot-password" element={reset_enabled ? <ForgotPasswordPage /> : <NotFound />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
