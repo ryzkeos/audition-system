@@ -13,6 +13,9 @@ import { EventsPage } from './pages/admin/EventsPage';
 import { LinkCheckPage } from './pages/admin/LinkCheckPage';
 import { OverviewPage } from './pages/admin/OverviewPage';
 import { UsersPage } from './pages/admin/UsersPage';
+import { ApplyPage } from './pages/user/ApplyPage';
+import { MyApplicationsPage } from './pages/user/MyApplicationsPage';
+import { UserLayout } from './pages/user/UserLayout';
 import { NotificationsBell } from './ui/NotificationsBell';
 import { ThemeProvider, ThemeToggle } from './ui/ThemeProvider';
 import { ToastProvider, useToast } from './ui/ToastProvider';
@@ -134,6 +137,16 @@ function Routed() {
           <Route path="audit" element={<AuditPage />} />
           <Route path="link-check" element={<LinkCheckPage />} />
           <Route path="users" element={<UsersPage />} />
+        </Route>
+        <Route
+          element={
+            <Gate>
+              <UserLayout />
+            </Gate>
+          }
+        >
+          <Route path="/applications" element={<MyApplicationsPage />} />
+          <Route path="/apply" element={<ApplyPage />} />
         </Route>
         <Route path="/forgot-password" element={reset_enabled ? <ForgotPasswordPage /> : <NotFound />} />
         <Route path="*" element={<NotFound />} />
