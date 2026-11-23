@@ -83,6 +83,12 @@ all routes need a login except signup, login, `/api/health` and `/api/config`. a
 
 scoring: saving a score auto approves a pending applicant when the score is at or above the stage `pass_score` and the stage still has quota room. that writes an `applicant.approve.auto` audit entry. admins can still approve or reject by hand when a stage is full.
 
+### admin ui
+
+- sign in as the seeded admin and you land on `/admin/board`.
+- stage board: each category shows its stage chain with position and prev/next ids, then one column per stage. click a card for its action menu. drag a card, or focus it and press alt plus arrow up or down, to reorder. a stage can be moved earlier or later with its arrow buttons.
+- other pages: applicants table with search, filters, sorting, bulk actions and csv export, overview with quota progress and call back, events, audit log, link check, users, and a notifications bell.
+
 ### tests
 
 ```
@@ -97,4 +103,4 @@ published: 2026-11-22
 
 ## version history
 
-- v0.1: project setup, data model, linked_list module, auth, backend domain (events, stages, applicants, scoring, notes, messages, notifications, overview, csv, audit, uploads)
+- v0.1: project setup, data model, linked_list module, auth, backend domain (events, stages, applicants, scoring, notes, messages, notifications, overview, csv, audit, uploads), admin ui
