@@ -1,0 +1,197 @@
+import { useEffect, useRef, useState, type DragEvent, type KeyboardEvent } from 'react';
+import { admin_api } from '../../api/admin';
+import type { Card, Stage, Status } from '../../api/types';
+import { format_datetime, format_score } from '../../lib/format';
+import { useAsync } from '../../lib/useAsync';
+import { Avatar, FlagMark, QuotaBar, StatusBadge } from '../../ui/Bits';
+import { Icon } from '../../ui/Icon';
+import { Pagination } from '../../ui/Pagination';
+import { EmptyState, ErrorState, SkeletonBlock } from '../../ui/States';
+
+interface StageColumnProps {
+  stage: Stage;
+  is_first: boolean;
+  is_last: boolean;
+  version: number;
+  status: Status | '';
+  q: string;
+  selected: Set<number>;
+  onToggle: (id: number) => void;
+  onOpen: (card: Card) => void;
+  onReorder: (card_id: number, position: number) => void;
+  onEdit: (stage: Stage) => void;
+  onDelete: (stage: Stage) => void;
+  onShift: (stage: Stage, direction: -1 | 1) => void;
+}
+
+const PAGE_SIZE = 8;
+
+export function StageColumn(props: StageColumnProps) {
+  const { stage, status, q, selected, version } = props;
+  const [page, setPage] = useState(1);
+  const [drag_id, setDragId] = useState<number | null>(null);
+  const [over_id, setOverId] = useState<number | null>(null);
+  const refocus = useRef<number | null>(null);
+  const list = useRef<HTMLUListElement | null>(null);
+
+  useEffect(() => setPage(1), [status, q, stage.id]);
+
+  const cards = useAsync(
+    () => admin_api.stage_cards(stage.id, { status, q, page, page_size: PAGE_SIZE }),
+    [stage.id, status, q, page, version],
+  );
+
+  useEffect(() => {
+    if (refocus.current === null || cards.loading) return;
+    const node = list.current?.querySelector<HTMLElement>(`[data-card-main="${refocus.current}"]`);
+    node?.focus();
+    refocus.current = null;
+  }, [cards.data, cards.loading]);
+
+  function on_keydown(event: KeyboardEvent<HTMLElement>, card: Card) {
+    if (!event.altKey || (event.key !== 'ArrowUp' && event.key !== 'ArrowDown')) return;
+    event.preventDefault();
+    const target = event.key === 'ArrowUp' ? card.position - 1 : card.position + 1;
+    if (target < 1 || target > stage.counts.total) return;
+    refocus.current = card.id;
+    props.onReorder(card.id, target);
+  }
+
+  function on_drag_over(event: DragEvent<HTMLElement>, card: Card) {
+    if (drag_id === null || drag_id === card.id) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = 'move';
+    setOverId(card.id);
+  }
+
+  function on_drop(event: DragEvent<HTMLElement>, card: Card) {
+    event.preventDefault();
+    if (drag_id !== null && drag_id !== card.id) {
+      refocus.current = drag_id;
+      props.onReorder(drag_id, card.position);
+    }
+    setDragId(null);
+    setOverId(null);
+  }
+
+  const data = cards.data;
+
+  return (
+    <section className="stage-col" data-full={stage.full ? 'true' : undefined} aria-label={`stage ${stage.position}: ${stage.name}`}>
+      <div className="stage-head">
+        <div className="stage-title">
+          <h3>
+            <span className="chain-pos">{stage.position}</span>
+            {stage.name}
+          </h3>
+          <div className="stage-tools">
+            <button
+              type="button"
+              className="btn btn-quiet btn-icon btn-sm"
+              aria-label={`move ${stage.name} earlier`}
+              disabled={props.is_first}
+              onClick={() => props.onShift(stage, -1)}
+            >
+              <Icon name="chevron-left" />
+            </button>
+            <button
+              type="button"
+              className="btn btn-quiet btn-icon btn-sm"
+              aria-label={`move ${stage.name} later`}
+              disabled={props.is_last}
+              onClick={() => props.onShift(stage, 1)}
+            >
+              <Icon name="chevron-right" />
+            </button>
+            <button type="button" className="btn btn-quiet btn-icon btn-sm" aria-label={`edit ${stage.name}`} onClick={() => props.onEdit(stage)}>
+              <Icon name="edit" />
+            </button>
+            <button type="button" className="btn btn-quiet btn-icon btn-sm" aria-label={`delete ${stage.name}`} onClick={() => props.onDelete(stage)}>
+              <Icon name="trash" />
+            </button>
+          </div>
+        </div>
+        <QuotaBar approved={stage.approved} quota={stage.quota} />
+        <div className="stage-meta">
+          <span>pass score {stage.pass_score}</span>
+          <span>{stage.counts.pending} pending</span>
+          <span>{stage.counts.rejected} rejected</span>
+          <span>{stage.counts.total} in chain</span>
+          {stage.full ? <strong className="ok-text">stage full</strong> : null}
+        </div>
+      </div>
+
+      {cards.error && !data ? (
+        <ErrorState message={cards.error} onRetry={cards.reload} />
+      ) : !data ? (
+        <SkeletonBlock rows={3} height="4.5rem" />
+      ) : data.items.length === 0 ? (
+        <EmptyState title="no applicants" hint={status || q ? 'nothing matches the filters' : 'this stage is empty'} />
+      ) : (
+        <>
+          <ul className="card-list" ref={list} aria-busy={cards.loading ? 'true' : undefined}>
+            {data.items.map((card, index) => (
+              <li key={card.id}>
+                {index > 0 || card.position > 1 ? (
+                  <span className="card-link" aria-hidden="true">
+                    <Icon name="arrow-down" size={14} />
+                  </span>
+                ) : null}
+                <div
+                  className="app-card"
+                  data-dragging={drag_id === card.id ? 'true' : undefined}
+                  data-over={over_id === card.id ? 'true' : undefined}
+                  draggable
+                  onDragStart={(e) => {
+                    e.dataTransfer.setData('text/plain', String(card.id));
+                    e.dataTransfer.effectAllowed = 'move';
+                    setDragId(card.id);
+                  }}
+                  onDragOver={(e) => on_drag_over(e, card)}
+                  onDragLeave={() => setOverId(null)}
+                  onDrop={(e) => on_drop(e, card)}
+                  onDragEnd={() => {
+                    setDragId(null);
+                    setOverId(null);
+                  }}
+                >
+                  <div className="card-row">
+                    <input
+                      type="checkbox"
+                      checked={selected.has(card.id)}
+                      onChange={() => props.onToggle(card.id)}
+                      aria-label={`select ${card.name}`}
+                    />
+                    <span className="chain-pos grip" title="drag to reorder" aria-hidden="true">
+                      {card.position}
+                    </span>
+                    <Avatar name={card.name} url={card.media_url} />
+                    <button
+                      type="button"
+                      className="card-main"
+                      data-card-main={card.id}
+                      aria-haspopup="dialog"
+                      aria-label={`${card.name}, position ${card.position}, open actions. alt plus arrow keys reorder`}
+                      onClick={() => props.onOpen(card)}
+                      onKeyDown={(e) => on_keydown(e, card)}
+                    >
+                      <strong>{card.name}</strong>
+                      <span className="muted">{card.talent}</span>
+                    </button>
+                    <FlagMark flagged={card.is_flagged} />
+                  </div>
+                  <div className="card-sub">
+                    <StatusBadge status={card.status} />
+                    <span>score {format_score(card.score)}</span>
+                    {card.audition_slot ? <span>{format_datetime(card.audition_slot)}</span> : null}
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <Pagination page={data.page} page_size={data.page_size} total={data.total} onPage={setPage} />
+        </>
+      )}
+    </section>
+  );
+}
