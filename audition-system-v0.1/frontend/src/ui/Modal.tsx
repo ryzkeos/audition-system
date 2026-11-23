@@ -26,7 +26,8 @@ export function Modal({ title, onClose, children, footer, variant = 'dialog', wi
     document.body.style.overflow = 'hidden';
     const root = panel.current;
     if (root) {
-      const first = root.querySelector<HTMLElement>('[data-autofocus], input, textarea, select, button');
+      const preferred = root.querySelector<HTMLElement>('[data-autofocus]');
+      const first = preferred ?? root.querySelector<HTMLElement>('.modal-body input, .modal-body textarea, .modal-body select, .modal-body button');
       (first ?? root).focus();
     }
     return () => {
@@ -94,14 +95,17 @@ interface ConfirmProps {
 
 export function ConfirmModal({ title, message, confirm_label, danger, onConfirm, onClose }: ConfirmProps) {
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   async function confirm() {
     if (busy) return;
     setBusy(true);
+    setError(null);
     try {
       await onConfirm();
       onClose();
-    } catch {
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'something went wrong, please try again');
       setBusy(false);
     }
   }
@@ -122,6 +126,11 @@ export function ConfirmModal({ title, message, confirm_label, danger, onConfirm,
       }
     >
       <p>{message}</p>
+      {error ? (
+        <p className="form-error" role="alert">
+          {error}
+        </p>
+      ) : null}
     </Modal>
   );
 }

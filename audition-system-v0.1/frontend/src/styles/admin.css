@@ -523,13 +523,27 @@
 
 .app-card {
   display: grid;
-  grid-template-columns: auto auto 1fr auto;
-  align-items: center;
   gap: var(--space-2);
   padding: var(--space-2);
   background: var(--color-surface-raised);
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-md);
+}
+
+.card-row {
+  display: grid;
+  grid-template-columns: auto auto auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.card-sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
 }
 
 .app-card[data-dragging='true'] {
@@ -570,11 +584,12 @@
 }
 
 .grip {
-  display: grid;
-  place-items: center;
-  width: 1.5rem;
-  color: var(--color-text-muted);
   cursor: grab;
+}
+
+.card-row .avatar {
+  width: 2rem;
+  height: 2rem;
 }
 
 .bulk-bar {
