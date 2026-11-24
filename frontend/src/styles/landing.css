@@ -20,7 +20,7 @@
   --stage-bg: #000;
   --stage-text: #f2f2f4;
   --stage-muted: #8f8f9a;
-  --light: 255 243 220;
+  --light: 255 236 205;
   --apex: 28vh;
 
   position: relative;
@@ -41,7 +41,7 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: radial-gradient(ellipse 55% 42% at 50% -6%, rgb(var(--light) / 0.12), rgb(var(--light) / 0.04) 45%, transparent 75%);
+  background: radial-gradient(ellipse 55% 42% at 50% -6%, rgb(var(--light) / 0.07), rgb(var(--light) / 0.025) 45%, transparent 75%);
   opacity: var(--glow);
 }
 
@@ -180,24 +180,24 @@
   background: conic-gradient(
     from calc(180deg - var(--half)) at 50% 0,
     transparent 0deg,
-    rgb(var(--light) / 0.09) calc(var(--half) * 0.3),
-    rgb(var(--light) / 0.09) calc(var(--half) * 1.7),
+    rgb(var(--light) / 0.065) calc(var(--half) * 0.3),
+    rgb(var(--light) / 0.065) calc(var(--half) * 1.7),
     transparent calc(var(--half) * 2),
     transparent 360deg
   );
-  -webkit-mask-image: radial-gradient(circle at 50% 0, #000 0, rgb(0 0 0 / 0.5) 48vmax, transparent 92vmax);
-  mask-image: radial-gradient(circle at 50% 0, #000 0, rgb(0 0 0 / 0.5) 48vmax, transparent 92vmax);
+  -webkit-mask-image: radial-gradient(circle at 50% 0, #000 0, rgb(0 0 0 / 0.47) 40vmax, transparent 80vmax);
+  mask-image: radial-gradient(circle at 50% 0, #000 0, rgb(0 0 0 / 0.47) 40vmax, transparent 80vmax);
 }
 
 .wall-mask {
   opacity: var(--glow);
   -webkit-mask-image:
     conic-gradient(from calc(180deg - var(--half)) at 50% 0, transparent 0deg, #000 calc(var(--half) * 0.25), #000 calc(var(--half) * 1.75), transparent calc(var(--half) * 2), transparent 360deg),
-    radial-gradient(circle at 50% 0, #000 0, rgb(0 0 0 / 0.45) 42vmax, transparent 88vmax);
+    radial-gradient(circle at 50% 0, #000 0, rgb(0 0 0 / 0.42) 38vmax, transparent 78vmax);
   -webkit-mask-composite: source-in;
   mask-image:
     conic-gradient(from calc(180deg - var(--half)) at 50% 0, transparent 0deg, #000 calc(var(--half) * 0.25), #000 calc(var(--half) * 1.75), transparent calc(var(--half) * 2), transparent 360deg),
-    radial-gradient(circle at 50% 0, #000 0, rgb(0 0 0 / 0.45) 42vmax, transparent 88vmax);
+    radial-gradient(circle at 50% 0, #000 0, rgb(0 0 0 / 0.42) 38vmax, transparent 78vmax);
   mask-composite: intersect;
 }
 
@@ -210,7 +210,7 @@
   height: 100dvh;
   transform-origin: 50vw calc(var(--apex) * -1);
   transform: rotate(calc(var(--swing) * -1));
-  opacity: 0.2;
+  opacity: 0.17;
   background:
     url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='360' height='360'><filter id='g' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' seed='3' stitchTiles='stitch'/><feColorMatrix type='matrix' values='0 0 0 0 0.8  0 0 0 0 0.8  0 0 0 0 0.8  0 0 0 0.7 -0.2'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>") center / 360px 360px,
     url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='480' height='480'><filter id='r' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='0.045 0.06' numOctaves='5' seed='11' stitchTiles='stitch' result='n'/><feDiffuseLighting in='n' lighting-color='white' surfaceScale='3.2'><feDistantLight azimuth='225' elevation='58'/></feDiffuseLighting></filter><rect width='100%' height='100%' filter='url(%23r)'/></svg>") center / 480px 480px;
