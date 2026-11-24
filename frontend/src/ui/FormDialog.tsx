@@ -23,7 +23,7 @@ export function FormDialog({ title, submit_label, danger, onSubmit, onClose, chi
       await onSubmit();
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'something went wrong, please try again');
+      setError(err instanceof Error ? err.message : 'Something Went Wrong, Please Try Again');
       setBusy(false);
     }
   }
@@ -35,10 +35,10 @@ export function FormDialog({ title, submit_label, danger, onSubmit, onClose, chi
       footer={
         <>
           <button type="button" className="btn btn-quiet" onClick={onClose} disabled={busy}>
-            cancel
+            Cancel
           </button>
           <button type="submit" form="form-dialog" className={`btn${danger ? ' btn-danger' : ''}`} disabled={busy}>
-            {busy ? 'please wait' : submit_label}
+            {busy ? 'Please Wait' : submit_label}
           </button>
         </>
       }

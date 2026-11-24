@@ -86,7 +86,7 @@ export function Modal({ title, onClose, children, footer, variant = 'dialog', wi
       >
         <header className="modal-header">
           <h2 id={title_id}>{title}</h2>
-          <button type="button" className="btn btn-quiet btn-icon" aria-label="close dialog" onClick={onClose}>
+          <button type="button" className="btn btn-quiet btn-icon" aria-label="Close Dialog" onClick={onClose}>
             <Icon name="close" />
           </button>
         </header>
@@ -119,7 +119,7 @@ export function ConfirmModal({ title, message, confirm_label, danger, onConfirm,
       await onConfirm();
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'something went wrong, please try again');
+      setError(err instanceof Error ? err.message : 'Something Went Wrong, Please Try Again');
       setBusy(false);
     }
   }
@@ -131,10 +131,10 @@ export function ConfirmModal({ title, message, confirm_label, danger, onConfirm,
       footer={
         <>
           <button type="button" className="btn btn-quiet" onClick={onClose} disabled={busy}>
-            cancel
+            Cancel
           </button>
           <button type="button" className={`btn${danger ? ' btn-danger' : ''}`} onClick={confirm} disabled={busy} data-autofocus>
-            {busy ? 'please wait' : confirm_label}
+            {busy ? 'Please Wait' : confirm_label}
           </button>
         </>
       }

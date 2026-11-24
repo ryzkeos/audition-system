@@ -22,9 +22,9 @@ export function ForgotPasswordPage() {
         body: { email },
       });
       if (data.token) setToken(data.token);
-      setMessage('token created. this draft shows it here because email is not set up');
+      setMessage('Token Created. This Draft Shows It Here Because Email Is Not Set Up');
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'something went wrong');
+      setError(err instanceof ApiError ? err.message : 'Something Went Wrong');
     } finally {
       setBusy(false);
     }
@@ -40,10 +40,10 @@ export function ForgotPasswordPage() {
         method: 'POST',
         body: { token, password },
       });
-      setMessage('password changed. you can log in now');
+      setMessage('Password Changed. You Can Log In Now');
       setPassword('');
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'something went wrong');
+      setError(err instanceof ApiError ? err.message : 'Something Went Wrong');
     } finally {
       setBusy(false);
     }
@@ -52,9 +52,9 @@ export function ForgotPasswordPage() {
   return (
     <main className="page">
       <div className="card form">
-        <h1>reset password</h1>
+        <h1>Reset Password</h1>
         <p className="form-error" role="note">
-          not secure. this is a draft stub and must not be used for real accounts.
+          Not Secure. This Is a Draft Stub and Must Not Be Used for Real Accounts.
         </p>
         {error ? (
           <p className="form-error" role="alert">
@@ -63,26 +63,26 @@ export function ForgotPasswordPage() {
         ) : null}
         {message ? <p role="status">{message}</p> : null}
         <form className="form" onSubmit={request} noValidate>
-          <FloatField label="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+          <FloatField label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
           <button type="submit" className="btn" disabled={busy}>
-            get reset token
+            Get Reset Token
           </button>
         </form>
         <form className="form" onSubmit={confirm} noValidate>
-          <FloatField label="token" value={token} onChange={(e) => setToken(e.target.value)} />
+          <FloatField label="Token" value={token} onChange={(e) => setToken(e.target.value)} />
           <FloatField
-            label="new password"
+            label="New Password"
             type="password"
             autoComplete="new-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
           <button type="submit" className="btn" disabled={busy}>
-            set new password
+            Set New Password
           </button>
         </form>
         <p className="muted">
-          <Link to="/login">back to log in</Link>
+          <Link to="/login">Back to Log In</Link>
         </p>
       </div>
     </main>

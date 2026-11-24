@@ -28,7 +28,7 @@ function Shell({ children }: { children: ReactNode }) {
     try {
       await logout();
     } catch {
-      toast.push('error', 'could not log out, please try again');
+      toast.push('error', 'Could Not Log Out, Please Try Again');
     }
   }
 
@@ -36,14 +36,14 @@ function Shell({ children }: { children: ReactNode }) {
     <div className="app-shell">
       <header className="app-header">
         <Link to="/" className="app-brand">
-          audition-system
+          AudiSys
         </Link>
         <div className="app-actions">
           {user ? <NotificationsBell /> : null}
           <ThemeToggle />
           {user ? (
             <button type="button" className="btn btn-quiet" onClick={sign_out}>
-              log out
+              Log Out
             </button>
           ) : null}
         </div>
@@ -58,7 +58,7 @@ function Gate({ children }: { children: ReactNode }) {
 
   if (status === 'loading') {
     return (
-      <main className="page" aria-busy="true" aria-label="loading">
+      <main className="page" aria-busy="true" aria-label="Loading">
         <span className="skeleton" style={{ height: '2rem', width: '40%' }} />
         <span className="skeleton" style={{ height: '8rem', marginTop: '1rem' }} />
       </main>
@@ -68,10 +68,10 @@ function Gate({ children }: { children: ReactNode }) {
     return (
       <main className="page">
         <div className="state-box" role="alert">
-          <strong>could not load your session</strong>
+          <strong>Could Not Load Your Session</strong>
           <span className="muted">{error}</span>
           <button type="button" className="btn" onClick={retry}>
-            retry
+            Retry
           </button>
         </div>
       </main>
@@ -85,8 +85,8 @@ function NotFound() {
   return (
     <main className="page">
       <div className="state-box">
-        <strong>page not found</strong>
-        <Link to="/">go home</Link>
+        <strong>Page Not Found</strong>
+        <Link to="/">Go Home</Link>
       </div>
     </main>
   );

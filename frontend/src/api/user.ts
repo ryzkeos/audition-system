@@ -1,3 +1,4 @@
+import { title_case } from '../lib/format';
 import { api, ApiError } from './client';
 import type { Message, OpenEvent, UserApplication } from './types';
 
@@ -14,7 +15,7 @@ async function upload(file: File): Promise<string> {
       credentials: 'same-origin',
     });
   } catch {
-    throw new ApiError(0, 'network', 'cannot reach the server, check your connection and retry');
+    throw new ApiError(0, 'network', 'Cannot Reach the Server, Check Your Connection and Retry');
   }
   let payload: { media_url?: string; error?: { code?: string; message?: string } } | null = null;
   try {
@@ -23,8 +24,8 @@ async function upload(file: File): Promise<string> {
     payload = null;
   }
   if (!response.ok || !payload?.media_url) {
-    const message = response.status === 413 ? `file is too large, the limit is ${MAX_UPLOAD_MB} mb` : payload?.error?.message;
-    throw new ApiError(response.status, payload?.error?.code ?? 'unknown', message ?? 'upload failed, please try again');
+    const message = response.status === 413 ? `File Is Too Large, the Limit Is ${MAX_UPLOAD_MB} MB` : payload?.error?.message;
+    throw new ApiError(response.status, payload?.error?.code ?? 'unknown', title_case(message ?? 'Upload Failed, Please Try Again'));
   }
   return payload.media_url;
 }

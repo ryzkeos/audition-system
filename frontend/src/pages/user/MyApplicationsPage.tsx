@@ -34,39 +34,39 @@ function ApplicationCard({
       </div>
       <dl className="detail-grid">
         <div>
-          <dt>stage</dt>
+          <dt>Stage</dt>
           <dd>{app.stage_name}</dd>
         </div>
         <div>
-          <dt>score</dt>
+          <dt>Score</dt>
           <dd>{format_score(app.score)}</dd>
         </div>
         <div>
-          <dt>audition slot</dt>
-          <dd>{app.audition_slot ? format_datetime(app.audition_slot) : 'not scheduled yet'}</dd>
+          <dt>Audition Slot</dt>
+          <dd>{app.audition_slot ? format_datetime(app.audition_slot) : 'Not Scheduled Yet'}</dd>
         </div>
         <div>
-          <dt>applied</dt>
+          <dt>Applied</dt>
           <dd>{format_datetime(app.created_at)}</dd>
         </div>
       </dl>
-      {app.status === 'rejected' && app.reject_reason ? <p className="muted">reason: {app.reject_reason}</p> : null}
+      {app.status === 'rejected' && app.reject_reason ? <p className="muted">Reason: {app.reject_reason}</p> : null}
       {app.media_url ? (
         <div className="app-media">
           {/\.(mp4|webm)$/.test(app.media_url) ? (
             <video src={app.media_url} controls preload="metadata" />
           ) : (
-            <img src={app.media_url} alt={`media for ${app.name}`} loading="lazy" />
+            <img src={app.media_url} alt={`Media for ${app.name}`} loading="lazy" />
           )}
         </div>
       ) : null}
       <div className="app-card-actions">
         <button type="button" className="btn" onClick={() => onMessages(app)}>
-          messages
+          Messages
         </button>
         {active ? (
           <button type="button" className="btn btn-quiet" onClick={() => onWithdraw(app)}>
-            withdraw
+            Withdraw
           </button>
         ) : null}
       </div>
@@ -83,9 +83,9 @@ export function MyApplicationsPage() {
   return (
     <main className="page">
       <div className="page-head">
-        <h1>my applications</h1>
+        <h1>My Applications</h1>
         <Link to="/apply" className="btn">
-          new application
+          New Application
         </Link>
       </div>
       {list.error && !list.data ? (
@@ -94,11 +94,11 @@ export function MyApplicationsPage() {
         <SkeletonBlock rows={3} height="9rem" />
       ) : list.data.applications.length === 0 ? (
         <EmptyState
-          title="no applications yet"
-          hint="apply to a category while an event is open"
+          title="No Applications Yet"
+          hint="Apply to a Category While an Event Is Open"
           action={
             <Link to="/apply" className="btn">
-              apply now
+              Apply Now
             </Link>
           }
         />
@@ -112,13 +112,13 @@ export function MyApplicationsPage() {
       {thread ? <MessagesDialog target={thread} onClose={() => setThread(null)} /> : null}
       {leaving ? (
         <ConfirmModal
-          title="withdraw application"
-          message={`withdraw your ${leaving.category_name} application? you can apply again afterwards.`}
-          confirm_label="withdraw"
+          title="Withdraw Application"
+          message={`Withdraw Your ${leaving.category_name} Application? You Can Apply Again Afterwards.`}
+          confirm_label="Withdraw"
           danger
           onConfirm={async () => {
             await user_api.withdraw(leaving.id);
-            toast.push('success', 'application withdrawn');
+            toast.push('success', 'Application Withdrawn');
             list.reload();
           }}
           onClose={() => setLeaving(null)}

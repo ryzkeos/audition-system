@@ -28,11 +28,11 @@ export function AuditPage() {
   return (
     <main className="page page-wide">
       <div className="page-head">
-        <h1>audit log</h1>
+        <h1>Audit Log</h1>
       </div>
       <div className="toolbar">
-        <FloatField label="action starts with (e.g. applicant.approve)" value={action_input} onChange={(e) => setActionInput(e.target.value)} />
-        <FloatField label="applicant id" inputMode="numeric" value={applicant} onChange={(e) => setApplicant(e.target.value)} />
+        <FloatField label="Action Starts With (e.g. applicant.approve)" value={action_input} onChange={(e) => setActionInput(e.target.value)} />
+        <FloatField label="Applicant ID" inputMode="numeric" value={applicant} onChange={(e) => setApplicant(e.target.value)} />
       </div>
 
       {log.error && !log.data ? (
@@ -40,33 +40,33 @@ export function AuditPage() {
       ) : !log.data ? (
         <SkeletonBlock rows={8} height="2.25rem" />
       ) : log.data.items.length === 0 ? (
-        <EmptyState title="no log entries match" />
+        <EmptyState title="No Log Entries Match" />
       ) : (
         <>
-          <TableWrap label="audit log">
+          <TableWrap label="Audit Log">
             <table aria-busy={log.loading ? 'true' : undefined}>
               <thead>
                 <tr>
-                  <th>when</th>
-                  <th>actor</th>
-                  <th>action</th>
-                  <th className="num">applicant</th>
-                  <th className="num">from stage</th>
-                  <th className="num">to stage</th>
+                  <th>When</th>
+                  <th>Actor</th>
+                  <th>Action</th>
+                  <th className="num">Applicant</th>
+                  <th className="num">From Stage</th>
+                  <th className="num">To Stage</th>
                 </tr>
               </thead>
               <tbody>
                 {log.data.items.map((row) => (
                   <tr key={row.id}>
                     <td>{format_datetime(row.created_at)}</td>
-                    <td>{row.actor_email ?? 'system'}</td>
+                    <td>{row.actor_email ?? 'System'}</td>
                     <td>
                       {action_label(row.action)}
-                      {row.action.endsWith('.auto') ? <strong> (auto)</strong> : null}
+                      {row.action.endsWith('.auto') ? <strong> (Auto)</strong> : null}
                     </td>
-                    <td className="num">{row.applicant_id ?? 'none'}</td>
-                    <td className="num">{row.from_stage_id ?? 'none'}</td>
-                    <td className="num">{row.to_stage_id ?? 'none'}</td>
+                    <td className="num">{row.applicant_id ?? 'None'}</td>
+                    <td className="num">{row.from_stage_id ?? 'None'}</td>
+                    <td className="num">{row.to_stage_id ?? 'None'}</td>
                   </tr>
                 ))}
               </tbody>

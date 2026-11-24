@@ -11,13 +11,13 @@ export function LinkCheckPage() {
   return (
     <main className="page page-wide">
       <div className="page-head">
-        <h1>link check</h1>
+        <h1>Link Check</h1>
         <button type="button" className="btn" onClick={report.reload} disabled={report.loading}>
-          {report.loading ? 'checking' : 'run check again'}
+          {report.loading ? 'Checking' : 'Run Check Again'}
         </button>
       </div>
       <p className="muted">
-        verify_links walks every stage chain and applicant chain and reports broken, duplicate, dangling or looping prev and next pointers.
+        Checks Every Stage Chain and Applicant Chain for Broken, Duplicate, Dangling or Looping Prev and Next Pointers.
       </p>
 
       {report.error && !data ? (
@@ -28,33 +28,33 @@ export function LinkCheckPage() {
         <>
           <div className="state-box" role="status" style={{ marginBottom: 'var(--space-4)' }}>
             <strong className={data.ok ? 'ok-text' : 'bad-text'}>
-              {data.ok ? 'all links are healthy' : `${data.issue_count} problem${data.issue_count === 1 ? '' : 's'} found`}
+              {data.ok ? 'All Links Are Healthy' : `${data.issue_count} Problem${data.issue_count === 1 ? '' : 's'} Found`}
             </strong>
             <span className="muted">
-              checked {format_datetime(data.checked_at)}, {data.lists.length} lists
+              Checked {format_datetime(data.checked_at)}, {data.lists.length} Lists
             </span>
           </div>
-          <TableWrap label="link check results">
+          <TableWrap label="Link Check Results">
             <table>
               <thead>
                 <tr>
-                  <th>list</th>
-                  <th className="num">scope id</th>
-                  <th className="num">nodes</th>
-                  <th>result</th>
-                  <th>issues</th>
+                  <th>List</th>
+                  <th className="num">Scope ID</th>
+                  <th className="num">Nodes</th>
+                  <th>Result</th>
+                  <th>Issues</th>
                 </tr>
               </thead>
               <tbody>
                 {data.lists.map((l) => (
                   <tr key={`${l.kind}-${l.scope_id}`}>
-                    <td>{l.kind === 'stage' ? 'stages in category' : 'applicants in stage'}</td>
+                    <td>{l.kind === 'stage' ? 'Stages in Category' : 'Applicants in Stage'}</td>
                     <td className="num">{l.scope_id}</td>
                     <td className="num">{l.node_count}</td>
-                    <td className={l.ok ? 'ok-text' : 'bad-text'}>{l.ok ? 'ok' : 'broken'}</td>
+                    <td className={l.ok ? 'ok-text' : 'bad-text'}>{l.ok ? 'OK' : 'Broken'}</td>
                     <td>
                       {l.issues.length === 0 ? (
-                        <span className="muted">none</span>
+                        <span className="muted">None</span>
                       ) : (
                         <ul className="menu-list">
                           {l.issues.map((issue, i) => (

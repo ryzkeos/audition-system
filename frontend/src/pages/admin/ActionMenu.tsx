@@ -30,7 +30,7 @@ export function ActionMenu({ title, actions, onPick, onClose }: ActionMenuProps)
 
   return (
     <Modal title={title} onClose={onClose} variant="sheet">
-      <ul className="menu-list" role="menu" aria-label={`actions for ${title}`} ref={list} onKeyDown={on_keydown}>
+      <ul className="menu-list" role="menu" aria-label={`Actions for ${title}`} ref={list} onKeyDown={on_keydown}>
         {actions.map((action, index) => (
           <li key={action.key} role="none">
             <button

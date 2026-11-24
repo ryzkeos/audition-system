@@ -2,8 +2,8 @@ import { NavLink, Navigate, Outlet } from 'react-router-dom';
 import { useAuth } from '../../auth/AuthContext';
 
 const LINKS = [
-  { to: '/applications', label: 'my applications' },
-  { to: '/apply', label: 'apply' },
+  { to: '/applications', label: 'My Applications' },
+  { to: '/apply', label: 'Apply' },
 ];
 
 export function UserLayout() {
@@ -12,7 +12,7 @@ export function UserLayout() {
   if (user.role === 'admin') return <Navigate to="/admin/board" replace />;
   return (
     <div>
-      <nav className="admin-nav" aria-label="applicant sections">
+      <nav className="admin-nav" aria-label="Applicant Sections">
         {LINKS.map((link) => (
           <NavLink key={link.to} to={link.to}>
             {link.label}
