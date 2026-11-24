@@ -1,4 +1,4 @@
-# AudiSys
+# Audisys Talent
 
 a school audition platform built around a clean linked list design.
 
@@ -85,7 +85,7 @@ scoring: saving a score auto approves a pending applicant when the score is at o
 
 ### home
 
-- `/` shows a plain full screen landing page with an animated background and one Log In / Register button. signed in users are sent straight to their dashboard.
+- `/` shows a plain full screen landing page with an animated background and one Get Started button. signed in users are sent straight to their dashboard.
 
 ### admin ui
 

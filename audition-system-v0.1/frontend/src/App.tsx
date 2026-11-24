@@ -37,7 +37,7 @@ function Shell({ children }: { children: ReactNode }) {
     <div className="app-shell">
       <header className="app-header">
         <Link to="/" className="app-brand">
-          AudiSys
+          Audisys Talent
         </Link>
         <div className="app-actions">
           {user ? <NotificationsBell /> : null}
