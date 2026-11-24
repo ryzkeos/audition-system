@@ -40,43 +40,10 @@ function use_debounced(value: string, delay: number): string {
   return debounced;
 }
 
-function ChainStrip({ stages }: { stages: Stage[] }) {
-  return (
-    <ol className="chain" aria-label="Stage Linked List, Head to Tail">
-      <li className="chain-null">Head</li>
-      {stages.map((stage) => (
-        <li key={stage.id} className="chain-item" style={{ display: 'contents' }}>
-          <span className="chain-link" aria-hidden="true">
-            <Icon name="arrow-right" size={16} />
-          </span>
-          <span className="chain-node">
-            <span className="chain-pos">{stage.position}</span>
-            <span>
-              <strong>{stage.name}</strong>
-              <br />
-              <span className="chain-null">
-                #{stage.id} Prev {stage.prev_id === null ? 'Null' : `#${stage.prev_id}`} Next{' '}
-                {stage.next_id === null ? 'Null' : `#${stage.next_id}`}
-              </span>
-            </span>
-          </span>
-        </li>
-      ))}
-      <li style={{ display: 'contents' }}>
-        <span className="chain-link" aria-hidden="true">
-          <Icon name="arrow-right" size={16} />
-        </span>
-        <span className="chain-null">Tail</span>
-      </li>
-    </ol>
-  );
-}
-
 export function BoardPage() {
   const toast = useToast();
   const [params, setParams] = useSearchParams();
   const categories = useAsync(() => admin_api.categories(), []);
-  const events = useAsync(() => admin_api.events(), []);
 
   const requested = Number(params.get('category')) || 0;
   const category_id = requested || categories.data?.[0]?.id || 0;
@@ -167,8 +134,6 @@ export function BoardPage() {
     ];
   }
 
-  const current_category = categories.data?.find((c) => c.id === category_id);
-  const event_name = events.data?.find((e) => e.id === current_category?.event_id)?.name;
 
   return (
     <main className="page page-wide">
@@ -216,7 +181,6 @@ export function BoardPage() {
             />
             <FloatField label="Search Name or Talent" type="search" value={q_input} onChange={(e) => setQInput(e.target.value)} />
           </div>
-          {event_name ? <p className="muted">Event: {event_name}</p> : null}
 
           {board.error && !board.data ? (
             <ErrorState message={board.error} onRetry={board.reload} />
@@ -234,7 +198,6 @@ export function BoardPage() {
             />
           ) : (
             <>
-              <ChainStrip stages={stages} />
               <div className="board">
                 {stages.map((stage, index) => (
                   <StageColumn
