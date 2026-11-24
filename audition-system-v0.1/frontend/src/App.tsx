@@ -1,10 +1,11 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { api } from './api/client';
 import { AuthProvider, useAuth } from './auth/AuthContext';
 import { AuthForm } from './pages/AuthForm';
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
 import { HomePage } from './pages/HomePage';
+import { LandingPage } from './pages/LandingPage';
 import { AdminLayout } from './pages/admin/AdminLayout';
 import { ApplicantsPage } from './pages/admin/ApplicantsPage';
 import { AuditPage } from './pages/admin/AuditPage';
@@ -36,7 +37,7 @@ function Shell({ children }: { children: ReactNode }) {
     <div className="app-shell">
       <header className="app-header">
         <Link to="/" className="app-brand">
-          AudiSys
+          Audisys Talent
         </Link>
         <div className="app-actions">
           {user ? <NotificationsBell /> : null}
@@ -93,7 +94,8 @@ function NotFound() {
 }
 
 function Routed() {
-  const { status } = useAuth();
+  const { status, user } = useAuth();
+  const location = useLocation();
   const [reset_enabled, set_reset_enabled] = useState(false);
 
   useEffect(() => {
@@ -101,6 +103,10 @@ function Routed() {
       .then((data) => set_reset_enabled(data.password_reset_enabled))
       .catch(() => set_reset_enabled(false));
   }, []);
+
+  if (location.pathname === '/' && !user) {
+    return status === 'loading' ? <main className="landing" aria-busy="true" /> : <LandingPage />;
+  }
 
   return (
     <Shell>

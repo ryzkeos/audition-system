@@ -1,4 +1,4 @@
-# AudiSys
+# Audisys Talent
 
 a school audition platform built around a clean linked list design.
 
@@ -82,6 +82,10 @@ all routes need a login except signup, login, `/api/health` and `/api/config`. a
 | media | `POST /api/uploads` (raw body: jpeg, png, webp, mp4, webm, size limited), `GET /api/media/:name` |
 
 scoring: saving a score auto approves a pending applicant when the score is at or above the stage `pass_score` and the stage still has quota room. that writes an `applicant.approve.auto` audit entry. admins can still approve or reject by hand when a stage is full.
+
+### home
+
+- `/` shows a full screen landing page on a pure black surface with a faint halo near the lamp. the rough wall texture only shows where the light reaches. a hanging lamp sways, settles, then widens its cone to light the title and the Get Started button, after which a slow glint sweeps across the title in a loop. signed in users are sent straight to their dashboard. reduced motion skips the animation.
 
 ### admin ui
 
