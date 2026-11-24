@@ -17,7 +17,7 @@
 }
 
 .landing {
-  --stage-bg: #070708;
+  --stage-bg: #000;
   --stage-text: #f2f2f4;
   --stage-muted: #a3a3ad;
   --light: 255 243 220;
@@ -28,7 +28,7 @@
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
-  background: radial-gradient(ellipse 85% 70% at 50% 42%, #101012 0%, var(--stage-bg) 55%, #040405 100%);
+  background: #000;
   color: var(--stage-text);
   isolation: isolate;
   animation:
@@ -37,14 +37,12 @@
     glow 1.4s ease-out both;
 }
 
-.landing-wall {
+.landing-halo {
   position: absolute;
   inset: 0;
-  z-index: -2;
-  background:
-    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='360' height='360'><filter id='g' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' seed='3' stitchTiles='stitch'/><feColorMatrix type='matrix' values='0 0 0 0 0.8  0 0 0 0 0.8  0 0 0 0 0.8  0 0 0 0.7 -0.2'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>") center / 360px 360px,
-    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='480' height='480'><filter id='r' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='0.045 0.06' numOctaves='5' seed='11' stitchTiles='stitch' result='n'/><feDiffuseLighting in='n' lighting-color='white' surfaceScale='3.2'><feDistantLight azimuth='225' elevation='58'/></feDiffuseLighting></filter><rect width='100%' height='100%' filter='url(%23r)'/></svg>") center / 480px 480px;
-  opacity: 0.11;
+  z-index: -1;
+  background: radial-gradient(ellipse 55% 42% at 50% -6%, rgb(var(--light) / 0.12), rgb(var(--light) / 0.04) 45%, transparent 75%);
+  opacity: var(--glow);
 }
 
 .landing-stage {
@@ -145,7 +143,8 @@
 }
 
 .beam,
-.lit-mask {
+.lit-mask,
+.wall-mask {
   position: absolute;
   inset: 0;
 }
@@ -163,6 +162,33 @@
   );
   -webkit-mask-image: radial-gradient(circle at 50% 0, #000 0, rgb(0 0 0 / 0.6) 75vmax, transparent 130vmax);
   mask-image: radial-gradient(circle at 50% 0, #000 0, rgb(0 0 0 / 0.6) 75vmax, transparent 130vmax);
+}
+
+.wall-mask {
+  opacity: var(--glow);
+  -webkit-mask-image:
+    conic-gradient(from calc(180deg - var(--half)) at 50% 0, transparent 0deg, #000 calc(var(--half) * 0.25), #000 calc(var(--half) * 1.75), transparent calc(var(--half) * 2), transparent 360deg),
+    radial-gradient(circle at 50% 0, #000 0, rgb(0 0 0 / 0.55) 55vmax, transparent 120vmax);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    conic-gradient(from calc(180deg - var(--half)) at 50% 0, transparent 0deg, #000 calc(var(--half) * 0.25), #000 calc(var(--half) * 1.75), transparent calc(var(--half) * 2), transparent 360deg),
+    radial-gradient(circle at 50% 0, #000 0, rgb(0 0 0 / 0.55) 55vmax, transparent 120vmax);
+  mask-composite: intersect;
+}
+
+.wall {
+  position: absolute;
+  left: calc(100vmax - 50vw);
+  top: var(--apex);
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  transform-origin: 50vw calc(var(--apex) * -1);
+  transform: rotate(calc(var(--swing) * -1));
+  opacity: 0.2;
+  background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='360' height='360'><filter id='g' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' seed='3' stitchTiles='stitch'/><feColorMatrix type='matrix' values='0 0 0 0 0.8  0 0 0 0 0.8  0 0 0 0 0.8  0 0 0 0.7 -0.2'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>") center / 360px 360px,
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='480' height='480'><filter id='r' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='0.045 0.06' numOctaves='5' seed='11' stitchTiles='stitch' result='n'/><feDiffuseLighting in='n' lighting-color='white' surfaceScale='3.2'><feDistantLight azimuth='225' elevation='58'/></feDiffuseLighting></filter><rect width='100%' height='100%' filter='url(%23r)'/></svg>") center / 480px 480px;
 }
 
 .lit-mask {
