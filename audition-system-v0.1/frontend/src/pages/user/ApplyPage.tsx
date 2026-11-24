@@ -44,7 +44,7 @@ export function ApplyPage() {
     return (
       <main className="page">
         <ErrorState
-          message={events.error ?? mine.error ?? 'something went wrong'}
+          message={events.error ?? mine.error ?? 'Something Went Wrong'}
           onRetry={() => {
             events.reload();
             mine.reload();
@@ -63,8 +63,8 @@ export function ApplyPage() {
   if (events.data.events.length === 0) {
     return (
       <main className="page">
-        <h1>apply</h1>
-        <EmptyState title="no event is open" hint="applications are only accepted while an event is open. check back later." />
+        <h1>Apply</h1>
+        <EmptyState title="No Event Is Open" hint="Applications Are Only Accepted While an Event Is Open. Check Back Later." />
       </main>
     );
   }
@@ -72,7 +72,7 @@ export function ApplyPage() {
   const options = events.data.events.flatMap((event) =>
     event.categories.map((c) => ({
       value: c.id,
-      label: `${event.name}: ${c.name}${active_categories.has(c.id) ? ' (already applied)' : ''}`,
+      label: `${event.name}: ${c.name}${active_categories.has(c.id) ? ' (Already Applied)' : ''}`,
     })),
   );
 
@@ -83,11 +83,11 @@ export function ApplyPage() {
       return;
     }
     if (!ACCEPTED_TYPES.includes(next.type)) {
-      setErrors((e) => ({ ...e, media: 'use a jpeg, png, webp, mp4 or webm file' }));
+      setErrors((e) => ({ ...e, media: 'Use a JPEG, PNG, WebP, MP4 or WebM File' }));
       return;
     }
     if (next.size > MAX_UPLOAD_MB * 1024 * 1024) {
-      setErrors((e) => ({ ...e, media: `file is too large, the limit is ${MAX_UPLOAD_MB} mb` }));
+      setErrors((e) => ({ ...e, media: `File Is Too Large, the Limit Is ${MAX_UPLOAD_MB} MB` }));
       return;
     }
     setFile(next);
@@ -97,10 +97,10 @@ export function ApplyPage() {
     event.preventDefault();
     if (busy) return;
     const next: FieldErrors = {};
-    if (category_id === '') next.category = 'choose a category';
-    else if (active_categories.has(Number(category_id))) next.category = 'you already have an active application here';
-    if (name.trim() === '') next.name = 'enter your name';
-    if (talent.trim() === '') next.talent = 'describe your talent';
+    if (category_id === '') next.category = 'Choose a Category';
+    else if (active_categories.has(Number(category_id))) next.category = 'You Already Have an Active Application Here';
+    if (name.trim() === '') next.name = 'Enter Your Name';
+    if (talent.trim() === '') next.talent = 'Describe Your Talent';
     setErrors(next);
     setFormError(null);
     if (Object.keys(next).length > 0) return;
@@ -109,13 +109,13 @@ export function ApplyPage() {
     try {
       const media_url = file ? await user_api.upload(file) : null;
       await user_api.apply({ category_id: Number(category_id), name: name.trim(), talent: talent.trim(), media_url });
-      toast.push('success', 'application sent');
+      toast.push('success', 'Application Sent');
       navigate('/applications');
     } catch (err) {
       if (err instanceof ApiError && err.field === 'category_id') setErrors({ category: err.message });
       else if (err instanceof ApiError && err.field === 'name') setErrors({ name: err.message });
       else if (err instanceof ApiError && err.field === 'talent') setErrors({ talent: err.message });
-      else setFormError(err instanceof Error ? err.message : 'something went wrong, please try again');
+      else setFormError(err instanceof Error ? err.message : 'Something Went Wrong, Please Try Again');
       setBusy(false);
     }
   }
@@ -124,7 +124,7 @@ export function ApplyPage() {
 
   return (
     <main className="page">
-      <h1>apply</h1>
+      <h1>Apply</h1>
       {windows.length > 0 ? (
         <p className="muted">{windows.map((e) => `${e.name} closes ${format_date(e.close_date)}`).join(', ')}</p>
       ) : null}
@@ -135,14 +135,14 @@ export function ApplyPage() {
           </p>
         ) : null}
         <SelectField
-          label="category"
+          label="Category"
           value={category_id}
           error={errors.category}
           onChange={(e) => setCategoryId(e.target.value)}
-          options={[{ value: '', label: 'choose a category' }, ...options]}
+          options={[{ value: '', label: 'Choose a Category' }, ...options]}
         />
-        <FloatField label="full name" value={name} maxLength={100} error={errors.name} onChange={(e) => setName(e.target.value)} />
-        <FloatField label="talent" value={talent} maxLength={100} error={errors.talent} onChange={(e) => setTalent(e.target.value)} />
+        <FloatField label="Full Name" value={name} maxLength={100} error={errors.name} onChange={(e) => setName(e.target.value)} />
+        <FloatField label="Talent" value={talent} maxLength={100} error={errors.talent} onChange={(e) => setTalent(e.target.value)} />
         <div className="upload-box">
           <input
             ref={picker}
@@ -155,9 +155,9 @@ export function ApplyPage() {
             }}
           />
           <button type="button" className="btn" onClick={() => picker.current?.click()}>
-            {file ? 'change media' : 'add photo or video'}
+            {file ? 'Change Media' : 'Add Photo or Video'}
           </button>
-          <span className="muted">optional, jpeg png webp mp4 webm, up to {MAX_UPLOAD_MB} mb</span>
+          <span className="muted">Optional, JPEG, PNG, WebP, MP4 or WebM, Up to {MAX_UPLOAD_MB} MB</span>
           {errors.media ? (
             <p className="field-error" role="alert">
               {errors.media}
@@ -168,16 +168,16 @@ export function ApplyPage() {
               {file.type.startsWith('video/') ? (
                 <video src={preview} controls preload="metadata" />
               ) : (
-                <img src={preview} alt="selected upload preview" />
+                <img src={preview} alt="Selected Upload Preview" />
               )}
               <button type="button" className="btn btn-quiet btn-sm" onClick={() => setFile(null)}>
-                remove
+                Remove
               </button>
             </div>
           ) : null}
         </div>
         <button type="submit" className="btn" disabled={busy}>
-          {busy ? 'sending' : 'send application'}
+          {busy ? 'Sending' : 'Send Application'}
         </button>
       </form>
     </main>

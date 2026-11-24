@@ -16,15 +16,15 @@ import { BulkRejectDialog } from './BulkDialogs';
 const PAGE_SIZE = 15;
 
 const COLUMNS: Array<{ key: string; label: string; sort?: string; num?: boolean }> = [
-  { key: 'name', label: 'name', sort: 'name' },
-  { key: 'email', label: 'email' },
-  { key: 'talent', label: 'talent' },
-  { key: 'category', label: 'category' },
-  { key: 'stage', label: 'stage' },
-  { key: 'status', label: 'status', sort: 'status' },
-  { key: 'score', label: 'score', sort: 'score', num: true },
-  { key: 'slot', label: 'audition slot' },
-  { key: 'created', label: 'applied', sort: 'created_at' },
+  { key: 'name', label: 'Name', sort: 'name' },
+  { key: 'email', label: 'Email' },
+  { key: 'talent', label: 'Talent' },
+  { key: 'category', label: 'Category' },
+  { key: 'stage', label: 'Stage' },
+  { key: 'status', label: 'Status', sort: 'status' },
+  { key: 'score', label: 'Score', sort: 'score', num: true },
+  { key: 'slot', label: 'Audition Slot' },
+  { key: 'created', label: 'Applied', sort: 'created_at' },
 ];
 
 export function ApplicantsPage() {
@@ -95,50 +95,50 @@ export function ApplicantsPage() {
   async function bulk(action: 'approve' | 'flag', flag?: boolean) {
     try {
       const result = await admin_api.bulk({ ids: [...selected], action, flagged: flag });
-      toast.push('success', `${result.processed} applicants updated`);
+      toast.push('success', `${result.processed} Applicants Updated`);
       setSelected(new Set());
       list.reload();
     } catch (err) {
-      toast.push('error', err instanceof Error ? err.message : 'something went wrong');
+      toast.push('error', err instanceof Error ? err.message : 'Something Went Wrong');
     }
   }
 
   return (
     <main className="page page-wide">
       <div className="page-head">
-        <h1>applicants</h1>
+        <h1>Applicants</h1>
         <a className="btn btn-quiet" href={admin_api.applicants_csv_url(query)} download="applicants.csv">
-          <Icon name="download" /> export csv
+          <Icon name="download" /> Export CSV
         </a>
       </div>
 
       <div className="toolbar">
-        <FloatField label="search name, talent or email" type="search" value={q_input} onChange={(e) => setQInput(e.target.value)} />
+        <FloatField label="Search Name, Talent or Email" type="search" value={q_input} onChange={(e) => setQInput(e.target.value)} />
         <SelectField
-          label="category"
+          label="Category"
           value={category_id}
-          options={[{ value: '', label: 'all categories' }, ...(categories.data ?? []).map((c) => ({ value: c.id, label: c.name }))]}
+          options={[{ value: '', label: 'All Categories' }, ...(categories.data ?? []).map((c) => ({ value: c.id, label: c.name }))]}
           onChange={(e) => setCategoryId(e.target.value)}
         />
         <SelectField
-          label="status"
+          label="Status"
           value={status}
           options={[
-            { value: '', label: 'all statuses' },
-            { value: 'pending', label: 'pending' },
-            { value: 'approved', label: 'approved' },
-            { value: 'rejected', label: 'rejected' },
-            { value: 'withdrawn', label: 'withdrawn' },
+            { value: '', label: 'All Statuses' },
+            { value: 'pending', label: 'Pending' },
+            { value: 'approved', label: 'Approved' },
+            { value: 'rejected', label: 'Rejected' },
+            { value: 'withdrawn', label: 'Withdrawn' },
           ]}
           onChange={(e) => setStatus(e.target.value as Status | '')}
         />
         <SelectField
-          label="flag"
+          label="Flag"
           value={flagged}
           options={[
-            { value: '', label: 'any' },
-            { value: 'true', label: 'flagged only' },
-            { value: 'false', label: 'not flagged' },
+            { value: '', label: 'Any' },
+            { value: 'true', label: 'Flagged Only' },
+            { value: 'false', label: 'Not Flagged' },
           ]}
           onChange={(e) => setFlagged(e.target.value as '' | 'true' | 'false')}
         />
@@ -149,15 +149,15 @@ export function ApplicantsPage() {
       ) : !list.data ? (
         <SkeletonBlock rows={6} height="2.5rem" />
       ) : rows.length === 0 ? (
-        <EmptyState title="no applicants found" hint="try clearing the filters" />
+        <EmptyState title="No Applicants Found" hint="Try Clearing the Filters" />
       ) : (
         <>
-          <TableWrap label="applicants table">
+          <TableWrap label="Applicants Table">
             <table aria-busy={list.loading ? 'true' : undefined}>
               <thead>
                 <tr>
                   <th>
-                    <input type="checkbox" checked={all_selected} onChange={toggle_all} aria-label="select all on this page" />
+                    <input type="checkbox" checked={all_selected} onChange={toggle_all} aria-label="Select All on This Page" />
                   </th>
                   {COLUMNS.map((col) => (
                     <th key={col.key} className={col.num ? 'num' : undefined} aria-sort={col.sort && sort === col.sort ? (dir === 'asc' ? 'ascending' : 'descending') : undefined}>
@@ -171,9 +171,9 @@ export function ApplicantsPage() {
                       )}
                     </th>
                   ))}
-                  <th>flag</th>
+                  <th>Flag</th>
                   <th>
-                    <span className="sr-only">actions</span>
+                    <span className="sr-only">Actions</span>
                   </th>
                 </tr>
               </thead>
@@ -185,7 +185,7 @@ export function ApplicantsPage() {
                         type="checkbox"
                         checked={selected.has(row.id)}
                         onChange={() => toggle(row.id)}
-                        aria-label={`select ${row.name}`}
+                        aria-label={`Select ${row.name}`}
                       />
                     </td>
                     <td>
@@ -209,12 +209,12 @@ export function ApplicantsPage() {
                       <StatusBadge status={row.status} />
                     </td>
                     <td className="num">{format_score(row.score)}</td>
-                    <td>{row.audition_slot ? format_datetime(row.audition_slot) : 'not set'}</td>
+                    <td>{row.audition_slot ? format_datetime(row.audition_slot) : 'Not Set'}</td>
                     <td>{format_datetime(row.created_at)}</td>
-                    <td>{row.is_flagged === 1 ? <FlagMark flagged /> : <span className="muted">no</span>}</td>
+                    <td>{row.is_flagged === 1 ? <FlagMark flagged /> : <span className="muted">No</span>}</td>
                     <td>
                       <button type="button" className="btn btn-sm btn-quiet" onClick={() => setDetailId(row.id)}>
-                        open
+                        Open
                       </button>
                     </td>
                   </tr>
@@ -227,22 +227,22 @@ export function ApplicantsPage() {
       )}
 
       {selected.size > 0 ? (
-        <div className="bulk-bar" role="region" aria-label="bulk actions">
-          <strong>{selected.size} selected</strong>
+        <div className="bulk-bar" role="region" aria-label="Bulk Actions">
+          <strong>{selected.size} Selected</strong>
           <button type="button" className="btn btn-sm" onClick={() => void bulk('approve')}>
-            approve
+            Approve
           </button>
           <button type="button" className="btn btn-sm btn-danger" onClick={() => setRejectMany(true)}>
-            reject
+            Reject
           </button>
           <button type="button" className="btn btn-sm btn-quiet" onClick={() => void bulk('flag', true)}>
-            flag
+            Flag
           </button>
           <button type="button" className="btn btn-sm btn-quiet" onClick={() => void bulk('flag', false)}>
-            unflag
+            Unflag
           </button>
           <button type="button" className="btn btn-sm btn-quiet" onClick={() => setSelected(new Set())}>
-            clear
+            Clear
           </button>
         </div>
       ) : null}

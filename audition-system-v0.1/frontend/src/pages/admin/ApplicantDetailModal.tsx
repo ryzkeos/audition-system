@@ -10,6 +10,7 @@ import { useToast } from '../../ui/ToastProvider';
 
 type Tab = 'details' | 'notes' | 'messages' | 'history';
 const TABS: Tab[] = ['details', 'notes', 'messages', 'history'];
+const TAB_LABEL: Record<Tab, string> = { details: 'Details', notes: 'Notes', messages: 'Messages', history: 'History' };
 
 export function ApplicantDetailModal({ id, onClose, onChanged }: { id: number; onClose: () => void; onChanged: () => void }) {
   const detail = useAsync(() => admin_api.applicant(id), [id]);
@@ -29,7 +30,7 @@ export function ApplicantDetailModal({ id, onClose, onChanged }: { id: number; o
       detail.reload();
       onChanged();
     } catch (err) {
-      toast.push('error', err instanceof Error ? err.message : 'something went wrong');
+      toast.push('error', err instanceof Error ? err.message : 'Something Went Wrong');
     } finally {
       setBusy(false);
     }
@@ -39,7 +40,7 @@ export function ApplicantDetailModal({ id, onClose, onChanged }: { id: number; o
   const applicant = data?.applicant;
 
   return (
-    <Modal title={applicant ? applicant.name : 'applicant details'} onClose={onClose} wide>
+    <Modal title={applicant ? applicant.name : 'Applicant Details'} onClose={onClose} wide>
       {detail.error && !data ? (
         <ErrorState message={detail.error} onRetry={detail.reload} />
       ) : !data || !applicant ? (
@@ -56,7 +57,7 @@ export function ApplicantDetailModal({ id, onClose, onChanged }: { id: number; o
               {applicant.category_name} / {applicant.stage_name}
             </span>
           </div>
-          <div className="tabs" role="tablist" aria-label="applicant sections">
+          <div className="tabs" role="tablist" aria-label="Applicant Sections">
             {TABS.map((t) => (
               <button
                 key={t}
@@ -66,7 +67,7 @@ export function ApplicantDetailModal({ id, onClose, onChanged }: { id: number; o
                 aria-selected={tab === t}
                 onClick={() => setTab(t)}
               >
-                {t}
+                {TAB_LABEL[t]}
               </button>
             ))}
           </div>
@@ -74,37 +75,37 @@ export function ApplicantDetailModal({ id, onClose, onChanged }: { id: number; o
           {tab === 'details' ? (
             <dl className="detail-grid">
               <div>
-                <dt>email</dt>
+                <dt>Email</dt>
                 <dd>{applicant.email}</dd>
               </div>
               <div>
-                <dt>talent</dt>
+                <dt>Talent</dt>
                 <dd>{applicant.talent}</dd>
               </div>
               <div>
-                <dt>score</dt>
+                <dt>Score</dt>
                 <dd>{format_score(applicant.score)}</dd>
               </div>
               <div>
-                <dt>audition slot</dt>
+                <dt>Audition Slot</dt>
                 <dd>{format_datetime(applicant.audition_slot)}</dd>
               </div>
               <div>
-                <dt>applied</dt>
+                <dt>Applied</dt>
                 <dd>{format_datetime(applicant.created_at)}</dd>
               </div>
               {applicant.reject_reason ? (
                 <div>
-                  <dt>reject reason</dt>
+                  <dt>Reject Reason</dt>
                   <dd>{applicant.reject_reason}</dd>
                 </div>
               ) : null}
               {applicant.media_url ? (
                 <div>
-                  <dt>media</dt>
+                  <dt>Media</dt>
                   <dd>
                     <a href={applicant.media_url} target="_blank" rel="noreferrer">
-                      open uploaded file
+                      Open Uploaded File
                     </a>
                   </dd>
                 </div>
@@ -128,23 +129,23 @@ export function ApplicantDetailModal({ id, onClose, onChanged }: { id: number; o
                       <div key={m.id} className="bubble" data-role={m.sender_role}>
                         <p>{m.body}</p>
                         <span className="muted">
-                          {m.sender_role}, {format_datetime(m.created_at)}
+                          {m.sender_role === 'admin' ? 'Judge' : 'Applicant'}, {format_datetime(m.created_at)}
                         </span>
                       </div>
                     ))}
                 {(tab === 'notes' ? data.notes : data.messages).length === 0 ? (
-                  <p className="muted">nothing here yet.</p>
+                  <p className="muted">Nothing Here Yet.</p>
                 ) : null}
               </div>
               <form className="form" onSubmit={submit} noValidate>
                 <TextAreaField
-                  label={tab === 'notes' ? 'new private note' : 'reply to applicant'}
+                  label={tab === 'notes' ? 'New Private Note' : 'Reply to Applicant'}
                   value={text}
                   maxLength={2000}
                   onChange={(e) => setText(e.target.value)}
                 />
                 <button type="submit" className="btn" disabled={busy || text.trim() === ''}>
-                  {busy ? 'please wait' : tab === 'notes' ? 'add note' : 'send message'}
+                  {busy ? 'Please Wait' : tab === 'notes' ? 'Add Note' : 'Send Message'}
                 </button>
               </form>
             </>
@@ -152,14 +153,14 @@ export function ApplicantDetailModal({ id, onClose, onChanged }: { id: number; o
 
           {tab === 'history' ? (
             data.history.length === 0 ? (
-              <p className="muted">no history yet.</p>
+              <p className="muted">No History Yet.</p>
             ) : (
               <ul className="notice-list">
                 {data.history.map((h) => (
                   <li key={h.id} className="notice-item">
                     <strong>{action_label(h.action)}</strong>
                     <span className="muted">
-                      {h.actor_email ?? 'system'}, {format_datetime(h.created_at)}
+                      {h.actor_email ?? 'System'}, {format_datetime(h.created_at)}
                     </span>
                   </li>
                 ))}

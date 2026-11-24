@@ -77,7 +77,7 @@ export function StageColumn(props: StageColumnProps) {
   const data = cards.data;
 
   return (
-    <section className="stage-col" data-full={stage.full ? 'true' : undefined} aria-label={`stage ${stage.position}: ${stage.name}`}>
+    <section className="stage-col" data-full={stage.full ? 'true' : undefined} aria-label={`Stage ${stage.position}: ${stage.name}`}>
       <div className="stage-head">
         <div className="stage-title">
           <h3>
@@ -88,7 +88,7 @@ export function StageColumn(props: StageColumnProps) {
             <button
               type="button"
               className="btn btn-quiet btn-icon btn-sm"
-              aria-label={`move ${stage.name} earlier`}
+              aria-label={`Move ${stage.name} Earlier`}
               disabled={props.is_first}
               onClick={() => props.onShift(stage, -1)}
             >
@@ -97,27 +97,27 @@ export function StageColumn(props: StageColumnProps) {
             <button
               type="button"
               className="btn btn-quiet btn-icon btn-sm"
-              aria-label={`move ${stage.name} later`}
+              aria-label={`Move ${stage.name} Later`}
               disabled={props.is_last}
               onClick={() => props.onShift(stage, 1)}
             >
               <Icon name="chevron-right" />
             </button>
-            <button type="button" className="btn btn-quiet btn-icon btn-sm" aria-label={`edit ${stage.name}`} onClick={() => props.onEdit(stage)}>
+            <button type="button" className="btn btn-quiet btn-icon btn-sm" aria-label={`Edit ${stage.name}`} onClick={() => props.onEdit(stage)}>
               <Icon name="edit" />
             </button>
-            <button type="button" className="btn btn-quiet btn-icon btn-sm" aria-label={`delete ${stage.name}`} onClick={() => props.onDelete(stage)}>
+            <button type="button" className="btn btn-quiet btn-icon btn-sm" aria-label={`Delete ${stage.name}`} onClick={() => props.onDelete(stage)}>
               <Icon name="trash" />
             </button>
           </div>
         </div>
         <QuotaBar approved={stage.approved} quota={stage.quota} />
         <div className="stage-meta">
-          <span>pass score {stage.pass_score}</span>
-          <span>{stage.counts.pending} pending</span>
-          <span>{stage.counts.rejected} rejected</span>
-          <span>{stage.counts.total} in chain</span>
-          {stage.full ? <strong className="ok-text">stage full</strong> : null}
+          <span>Pass Score {stage.pass_score}</span>
+          <span>{stage.counts.pending} Pending</span>
+          <span>{stage.counts.rejected} Rejected</span>
+          <span>{stage.counts.total} in Chain</span>
+          {stage.full ? <strong className="ok-text">Stage Full</strong> : null}
         </div>
       </div>
 
@@ -126,7 +126,7 @@ export function StageColumn(props: StageColumnProps) {
       ) : !data ? (
         <SkeletonBlock rows={3} height="4.5rem" />
       ) : data.items.length === 0 ? (
-        <EmptyState title="no applicants" hint={status || q ? 'nothing matches the filters' : 'this stage is empty'} />
+        <EmptyState title="No Applicants" hint={status || q ? 'Nothing Matches the Filters' : 'This Stage Is Empty'} />
       ) : (
         <>
           <ul className="card-list" ref={list} aria-busy={cards.loading ? 'true' : undefined}>
@@ -160,9 +160,9 @@ export function StageColumn(props: StageColumnProps) {
                       type="checkbox"
                       checked={selected.has(card.id)}
                       onChange={() => props.onToggle(card.id)}
-                      aria-label={`select ${card.name}`}
+                      aria-label={`Select ${card.name}`}
                     />
-                    <span className="chain-pos grip" title="drag to reorder" aria-hidden="true">
+                    <span className="chain-pos grip" title="Drag to Reorder" aria-hidden="true">
                       {card.position}
                     </span>
                     <Avatar name={card.name} url={card.media_url} />
@@ -171,7 +171,7 @@ export function StageColumn(props: StageColumnProps) {
                       className="card-main"
                       data-card-main={card.id}
                       aria-haspopup="dialog"
-                      aria-label={`${card.name}, position ${card.position}, open actions. alt plus arrow keys reorder`}
+                      aria-label={`${card.name}, Position ${card.position}, Open Actions. Alt Plus Arrow Keys Reorder`}
                       onClick={() => props.onOpen(card)}
                       onKeyDown={(e) => on_keydown(e, card)}
                     >
@@ -182,7 +182,7 @@ export function StageColumn(props: StageColumnProps) {
                   </div>
                   <div className="card-sub">
                     <StatusBadge status={card.status} />
-                    <span>score {format_score(card.score)}</span>
+                    <span>Score {format_score(card.score)}</span>
                     {card.audition_slot ? <span>{format_datetime(card.audition_slot)}</span> : null}
                   </div>
                 </div>

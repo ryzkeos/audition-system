@@ -16,22 +16,22 @@ function EventDialog({ event, onClose, onDone }: { event?: EventItem; onClose: (
   const [close_date, setClose] = useState(event?.close_date ?? '');
   return (
     <FormDialog
-      title={event ? `edit ${event.name}` : 'create audition event'}
-      submit_label={event ? 'save event' : 'create event'}
+      title={event ? `Edit ${event.name}` : 'Create Audition Event'}
+      submit_label={event ? 'Save Event' : 'Create Event'}
       onClose={onClose}
       onSubmit={async () => {
-        if (name.trim() === '') throw new Error('event name is required');
-        if (open_date && close_date && close_date < open_date) throw new Error('close date must not be before open date');
+        if (name.trim() === '') throw new Error('Event Name Is Required');
+        if (open_date && close_date && close_date < open_date) throw new Error('Close Date Must Not Be Before Open Date');
         const body = { name: name.trim(), open_date: open_date || null, close_date: close_date || null };
         if (event) await admin_api.update_event(event.id, body);
         else await admin_api.create_event(body);
-        onDone(event ? 'event saved' : 'event created');
+        onDone(event ? 'Event Saved' : 'Event Created');
       }}
     >
-      <FloatField label="event name" value={name} maxLength={120} onChange={(e) => setName(e.target.value)} />
-      <FloatField label="open date" type="date" value={open_date} onChange={(e) => setOpen(e.target.value)} />
-      <FloatField label="close date" type="date" value={close_date} onChange={(e) => setClose(e.target.value)} />
-      <p className="muted">applications are accepted only while the event is open and today is inside this window.</p>
+      <FloatField label="Event Name" value={name} maxLength={120} onChange={(e) => setName(e.target.value)} />
+      <FloatField label="Open Date" type="date" value={open_date} onChange={(e) => setOpen(e.target.value)} />
+      <FloatField label="Close Date" type="date" value={close_date} onChange={(e) => setClose(e.target.value)} />
+      <p className="muted">Applications Are Accepted Only While the Event Is Open and Today Is Inside This Window.</p>
     </FormDialog>
   );
 }
@@ -50,17 +50,17 @@ function CategoryDialog({
   const [name, setName] = useState(category?.name ?? '');
   return (
     <FormDialog
-      title={category ? `rename ${category.name}` : 'add talent category'}
-      submit_label={category ? 'rename' : 'add category'}
+      title={category ? `Rename ${category.name}` : 'Add Talent Category'}
+      submit_label={category ? 'Rename' : 'Add Category'}
       onClose={onClose}
       onSubmit={async () => {
-        if (name.trim() === '') throw new Error('category name is required');
+        if (name.trim() === '') throw new Error('Category Name Is Required');
         if (category) await admin_api.rename_category(category.id, name.trim());
         else await admin_api.create_category(event_id, name.trim());
-        onDone(category ? 'category renamed' : 'category added');
+        onDone(category ? 'Category Renamed' : 'Category Added');
       }}
     >
-      <FloatField label="category name" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} />
+      <FloatField label="Category Name" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} />
     </FormDialog>
   );
 }
@@ -81,9 +81,9 @@ export function EventsPage() {
   async function toggle(event: EventItem) {
     try {
       await admin_api.set_event_open(event.id, event.is_active !== 1);
-      done(event.is_active === 1 ? 'event closed' : 'event opened');
+      done(event.is_active === 1 ? 'Event Closed' : 'Event Opened');
     } catch (err) {
-      toast.push('error', err instanceof Error ? err.message : 'something went wrong');
+      toast.push('error', err instanceof Error ? err.message : 'Something Went Wrong');
     }
   }
 
@@ -93,9 +93,9 @@ export function EventsPage() {
   return (
     <main className="page">
       <div className="page-head">
-        <h1>audition events</h1>
+        <h1>Audition Events</h1>
         <button type="button" className="btn" onClick={() => setEventDialog({})}>
-          <Icon name="plus" /> new event
+          <Icon name="plus" /> New Event
         </button>
       </div>
 
@@ -110,7 +110,7 @@ export function EventsPage() {
       ) : !loaded ? (
         <SkeletonBlock rows={3} height="7rem" />
       ) : events.data?.length === 0 ? (
-        <EmptyState title="no events yet" hint="create an event, then add talent categories to it" />
+        <EmptyState title="No Events Yet" hint="Create an Event, Then Add Talent Categories to It" />
       ) : (
         <div className="section" style={{ display: 'grid', gap: 'var(--space-4)' }}>
           {events.data?.map((event) => {
@@ -120,29 +120,29 @@ export function EventsPage() {
                 <div className="stage-title">
                   <h2 style={{ margin: 0 }}>{event.name}</h2>
                   <span className="badge" data-status={event.is_active === 1 ? 'approved' : 'withdrawn'}>
-                    {event.is_active === 1 ? 'open' : 'closed'}
+                    {event.is_active === 1 ? 'Open' : 'Closed'}
                   </span>
                 </div>
                 <p className="muted" style={{ margin: 0 }}>
-                  {format_date(event.open_date)} to {format_date(event.close_date)}
+                  {format_date(event.open_date)} To {format_date(event.close_date)}
                 </p>
                 <div className="stage-tools">
                   <button type="button" className="btn btn-sm" onClick={() => void toggle(event)}>
-                    {event.is_active === 1 ? 'close event' : 'open event'}
+                    {event.is_active === 1 ? 'Close Event' : 'Open Event'}
                   </button>
                   <button type="button" className="btn btn-sm btn-quiet" onClick={() => setEventDialog({ event })}>
-                    edit
+                    Edit
                   </button>
                   <button
                     type="button"
                     className="btn btn-sm btn-quiet"
                     onClick={() => setCategoryDialog({ event_id: event.id })}
                   >
-                    add category
+                    Add Category
                   </button>
                 </div>
                 {own.length === 0 ? (
-                  <p className="muted">no categories yet.</p>
+                  <p className="muted">No Categories Yet.</p>
                 ) : (
                   <ul className="notice-list">
                     {own.map((category) => (
@@ -151,14 +151,14 @@ export function EventsPage() {
                           <strong>{category.name}</strong>
                           <div className="stage-tools">
                             <Link className="btn btn-sm btn-quiet" to={`/admin/board?category=${category.id}`}>
-                              open board
+                              Open Board
                             </Link>
                             <button
                               type="button"
                               className="btn btn-sm btn-quiet"
                               onClick={() => setCategoryDialog({ event_id: event.id, category })}
                             >
-                              rename
+                              Rename
                             </button>
                           </div>
                         </div>

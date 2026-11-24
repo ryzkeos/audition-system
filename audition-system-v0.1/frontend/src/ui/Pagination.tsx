@@ -11,23 +11,23 @@ export function Pagination({ page, page_size, total, onPage }: PaginationProps) 
   const pages = Math.max(1, Math.ceil(total / page_size));
   if (total <= page_size) return null;
   return (
-    <nav className="pagination" aria-label="pagination">
+    <nav className="pagination" aria-label="Pagination">
       <button
         type="button"
         className="btn btn-quiet btn-icon"
-        aria-label="previous page"
+        aria-label="Previous Page"
         disabled={page <= 1}
         onClick={() => onPage(page - 1)}
       >
         <Icon name="chevron-left" />
       </button>
       <span className="muted">
-        page {page} of {pages} ({total} total)
+        Page {page} of {pages} ({total} Total)
       </span>
       <button
         type="button"
         className="btn btn-quiet btn-icon"
-        aria-label="next page"
+        aria-label="Next Page"
         disabled={page >= pages}
         onClick={() => onPage(page + 1)}
       >

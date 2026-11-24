@@ -16,24 +16,24 @@ export function UsersPage() {
   return (
     <main className="page">
       <div className="page-head">
-        <h1>users</h1>
+        <h1>Users</h1>
       </div>
       {users.error && !users.data ? (
         <ErrorState message={users.error} onRetry={users.reload} />
       ) : !users.data ? (
         <SkeletonBlock rows={5} height="2.5rem" />
       ) : users.data.length === 0 ? (
-        <EmptyState title="no users yet" />
+        <EmptyState title="No Users Yet" />
       ) : (
-        <TableWrap label="users">
+        <TableWrap label="Users">
           <table>
             <thead>
               <tr>
-                <th>email</th>
-                <th>role</th>
-                <th>joined</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Joined</th>
                 <th>
-                  <span className="sr-only">actions</span>
+                  <span className="sr-only">Actions</span>
                 </th>
               </tr>
             </thead>
@@ -41,12 +41,12 @@ export function UsersPage() {
               {users.data.map((u) => (
                 <tr key={u.id}>
                   <td>{u.email}</td>
-                  <td>{u.role}</td>
+                  <td>{u.role === 'admin' ? 'Admin' : 'User'}</td>
                   <td>{format_datetime(u.created_at)}</td>
                   <td>
                     {u.role === 'user' ? (
                       <button type="button" className="btn btn-sm btn-quiet" onClick={() => setTarget(u)}>
-                        make admin
+                        Make Admin
                       </button>
                     ) : null}
                   </td>
@@ -58,12 +58,12 @@ export function UsersPage() {
       )}
       {target ? (
         <ConfirmModal
-          title={`make ${target.email} an admin`}
-          message="admins can score, approve, reject and promote other users. this is checked on the server."
-          confirm_label="make admin"
+          title={`Make ${target.email} an Admin`}
+          message="Admins Can Score, Approve, Reject and Promote Other Users. This Is Checked on the Server."
+          confirm_label="Make Admin"
           onConfirm={async () => {
             await admin_api.promote(target.id);
-            toast.push('success', `${target.email} is now an admin`);
+            toast.push('success', `${target.email} Is Now an Admin`);
             users.reload();
           }}
           onClose={() => setTarget(null)}
