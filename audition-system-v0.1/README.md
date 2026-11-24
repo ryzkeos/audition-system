@@ -83,6 +83,10 @@ all routes need a login except signup, login, `/api/health` and `/api/config`. a
 
 scoring: saving a score auto approves a pending applicant when the score is at or above the stage `pass_score` and the stage still has quota room. that writes an `applicant.approve.auto` audit entry. admins can still approve or reject by hand when a stage is full.
 
+### home
+
+- `/` shows a plain full screen landing page with an animated background and one Log In / Register button. signed in users are sent straight to their dashboard.
+
 ### admin ui
 
 - sign in as the seeded admin and you land on `/admin/board`.
