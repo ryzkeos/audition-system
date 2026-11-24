@@ -85,7 +85,7 @@ scoring: saving a score auto approves a pending applicant when the score is at o
 
 ### home
 
-- `/` shows a plain full screen landing page with an animated background and one Get Started button. signed in users are sent straight to their dashboard.
+- `/` shows a full screen landing page on a dark textured wall. a hanging lamp sways, settles, then widens its cone to light the title and the Get Started button. signed in users are sent straight to their dashboard. reduced motion skips the animation.
 
 ### admin ui
 

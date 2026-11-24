@@ -1,28 +1,40 @@
 import { Link } from 'react-router-dom';
 
-const RINGS = [0, 1, 2, 3, 4];
+function Heading() {
+  return (
+    <div className="landing-heading">
+      <h1 className="landing-title">
+        Audisys <span>Talent</span>
+      </h1>
+      <p className="landing-subtitle">Audition and Talent Management System</p>
+    </div>
+  );
+}
 
 export function LandingPage() {
   return (
     <main className="landing">
-      <div className="landing-bg" aria-hidden="true">
-        <span className="landing-spot" />
-        <div className="landing-rings">
-          {RINGS.map((i) => (
-            <span key={i} className="ring" style={{ animationDelay: `${i * -9}s` }} />
-          ))}
+      <div className="landing-wall" aria-hidden="true" />
+      <div className="landing-stage landing-dim">
+        <div className="landing-content">
+          <Heading />
+          <Link to="/login" className="btn landing-cta">
+            Get Started
+          </Link>
         </div>
       </div>
-      <div className="landing-content">
-        <div className="landing-heading">
-          <h1 className="landing-title">
-            Audisys <span>Talent</span>
-          </h1>
-          <p className="landing-subtitle">Audition and Talent Management System</p>
+      <div className="lamp" aria-hidden="true">
+        <div className="lamp-box">
+          <div className="beam" />
+          <div className="lit-mask">
+            <div className="lit">
+              <div className="landing-content">
+                <Heading />
+                <span className="btn landing-cta">Get Started</span>
+              </div>
+            </div>
+          </div>
         </div>
-        <Link to="/login" className="btn landing-cta">
-          Get Started
-        </Link>
       </div>
     </main>
   );
