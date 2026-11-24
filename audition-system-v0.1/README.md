@@ -38,7 +38,7 @@ npm install
 npm run dev
 ```
 
-open http://localhost:6001. the frontend runs on port 6001 and the backend on port 4000, both hosted on 0.0.0.0 so other devices on the network can reach them at `http://<your ip>:6001`. vite proxies `/api` to the backend. the origin check allows the origins in `FRONTEND_ORIGIN` (comma separated) and any request whose origin matches the host it was sent to.
+open http://localhost:6003. the frontend runs on port 6003 and the backend on port 4003, both hosted on 0.0.0.0 so other devices on the network can reach them at `http://<your ip>:6003`. vite proxies `/api` to the backend. the origin check allows the origins in `FRONTEND_ORIGIN` (comma separated) and any request whose origin matches the host it was sent to.
 
 ## usage
 

@@ -12,9 +12,9 @@ function num(value: string | undefined, fallback: number): number {
 }
 
 export const config = {
-  port: num(process.env.PORT, 4000),
+  port: num(process.env.PORT, 4003),
   host: process.env.HOST?.trim() || '0.0.0.0',
-  frontendOrigins: (process.env.FRONTEND_ORIGIN ?? 'http://localhost:6001')
+  frontendOrigins: (process.env.FRONTEND_ORIGIN ?? 'http://localhost:6003')
     .split(',')
     .map((origin) => origin.trim())
     .filter((origin) => origin !== ''),
