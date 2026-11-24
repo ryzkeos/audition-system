@@ -6,7 +6,6 @@ import { AppError } from '../errors';
 import { ALLOWED_MIME, media_file, save_upload } from '../uploads';
 import * as ap from '../services/applicants';
 import { list_messages, send_message } from '../services/collab';
-import { list_open_events } from '../services/events';
 import {
   list_notifications,
   mark_all_read,
@@ -18,10 +17,6 @@ import { body_of, wrap } from './wrap';
 
 export function user_routes(db: Db): Router {
   const router = Router();
-
-  router.get('/events/open', (_req, res) => {
-    res.json({ events: list_open_events(db) });
-  });
 
   router.get('/applications', (req, res) => {
     res.json({ applications: ap.user_applications(db, req.user!.id) });
