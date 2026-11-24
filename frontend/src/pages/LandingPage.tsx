@@ -10,9 +10,12 @@ export function LandingPage() {
         <span className="landing-sweep" />
       </div>
       <div className="landing-content">
-        <h1 className="landing-title">AudiSys</h1>
+        <div className="landing-heading">
+          <h1 className="landing-title">Audisys Talent</h1>
+          <p className="landing-subtitle">Audition and Talent Management System</p>
+        </div>
         <Link to="/login" className="btn landing-cta">
-          Log In / Register
+          Get Started
         </Link>
       </div>
     </main>

@@ -66,9 +66,22 @@
   text-align: center;
 }
 
+.landing-heading {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+}
+
+.landing-subtitle {
+  margin: 0;
+  font-size: clamp(var(--text-md), 2.6vw, var(--text-lg));
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+}
+
 .landing-title {
   margin: 0;
-  font-size: clamp(3rem, 14vw, 8rem);
+  font-size: clamp(2.5rem, 11vw, 6.5rem);
   font-weight: 800;
   letter-spacing: -0.04em;
   line-height: 1.1;
