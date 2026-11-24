@@ -56,9 +56,20 @@ export function require_role(role: Role): RequestHandler {
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
+function same_host(origin: string, host: string | undefined): boolean {
+  if (!host) return false;
+  try {
+    return new URL(origin).host === host;
+  } catch {
+    return false;
+  }
+}
+
 export const origin_check: RequestHandler = (req, _res, next) => {
   if (SAFE_METHODS.has(req.method)) return next();
   const origin = req.headers.origin;
-  if (origin && origin !== config.frontendOrigin) return next(forbidden());
+  if (origin && !config.frontendOrigins.includes(origin) && !same_host(origin, req.headers.host)) {
+    return next(forbidden());
+  }
   next();
 };
