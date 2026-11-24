@@ -1,0 +1,127 @@
+.landing {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--color-bg);
+  color: var(--color-text);
+  isolation: isolate;
+}
+
+.landing-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+}
+
+.orb {
+  position: absolute;
+  width: min(60vmax, 46rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--color-accent) 55%, transparent), transparent 68%);
+  filter: blur(40px);
+  opacity: 0.55;
+  will-change: transform;
+}
+
+.orb-a {
+  top: -20%;
+  left: -15%;
+  animation: drift-a 22s ease-in-out infinite alternate;
+}
+
+.orb-b {
+  right: -20%;
+  bottom: -25%;
+  background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--color-info) 50%, transparent), transparent 68%);
+  animation: drift-b 28s ease-in-out infinite alternate;
+}
+
+.orb-c {
+  top: 30%;
+  left: 40%;
+  width: min(36vmax, 28rem);
+  background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--color-warning) 38%, transparent), transparent 68%);
+  opacity: 0.35;
+  animation: drift-c 18s ease-in-out infinite alternate;
+}
+
+.landing-sweep {
+  position: absolute;
+  inset: -50%;
+  background: conic-gradient(from 0deg at 50% 50%, transparent 0deg, color-mix(in srgb, var(--color-accent) 14%, transparent) 40deg, transparent 90deg, transparent 360deg);
+  animation: sweep 24s linear infinite;
+}
+
+.landing-content {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-6);
+  padding: var(--space-5);
+  text-align: center;
+}
+
+.landing-title {
+  margin: 0;
+  font-size: clamp(3rem, 14vw, 8rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+  padding-bottom: 0.1em;
+  background: linear-gradient(120deg, var(--color-text) 20%, var(--color-accent) 60%, var(--color-text) 90%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shine 8s ease-in-out infinite alternate;
+}
+
+.landing-cta {
+  min-width: min(100%, 14rem);
+  min-height: var(--touch-target);
+  padding-inline: var(--space-6);
+  font-size: var(--text-md);
+}
+
+@keyframes drift-a {
+  to {
+    transform: translate(28vw, 22vh) scale(1.15);
+  }
+}
+
+@keyframes drift-b {
+  to {
+    transform: translate(-30vw, -20vh) scale(1.2);
+  }
+}
+
+@keyframes drift-c {
+  to {
+    transform: translate(-22vw, 18vh) scale(0.85);
+  }
+}
+
+@keyframes sweep {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes shine {
+  to {
+    background-position: 100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orb,
+  .landing-sweep,
+  .landing-title {
+    animation: none;
+  }
+}
