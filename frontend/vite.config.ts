@@ -5,7 +5,7 @@ export default defineConfig({
   plugins: [react()],
   server: {
     host: '0.0.0.0',
-    port: 6000,
+    port: 6001,
     strictPort: true,
     proxy: {
       '/api': 'http://localhost:4000',
@@ -14,7 +14,7 @@ export default defineConfig({
   },
   preview: {
     host: '0.0.0.0',
-    port: 6000,
+    port: 6001,
     strictPort: true,
   },
 });
