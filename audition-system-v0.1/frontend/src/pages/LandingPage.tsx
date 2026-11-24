@@ -14,7 +14,7 @@ function Heading() {
 export function LandingPage() {
   return (
     <main className="landing">
-      <div className="landing-wall" aria-hidden="true" />
+      <div className="landing-halo" aria-hidden="true" />
       <div className="landing-stage landing-dim">
         <div className="landing-content">
           <Heading />
@@ -25,6 +25,9 @@ export function LandingPage() {
       </div>
       <div className="lamp" aria-hidden="true">
         <div className="lamp-box">
+          <div className="wall-mask">
+            <div className="wall" />
+          </div>
           <div className="beam" />
           <div className="lit-mask">
             <div className="lit">
