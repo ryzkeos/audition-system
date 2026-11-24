@@ -12,6 +12,6 @@ if (config.passwordResetEnabled) {
   console.warn('warning: password reset is enabled. it is an insecure stub, do not use it for real accounts');
 }
 
-create_app(db).listen(config.port, () => {
-  console.log(`audition-system api listening on http://localhost:${config.port}`);
+create_app(db).listen(config.port, config.host, () => {
+  console.log(`audition-system api listening on http://${config.host}:${config.port}`);
 });
