@@ -6,6 +6,7 @@ import './styles/base.css';
 import './styles/admin.css';
 import './styles/user.css';
 import './styles/landing.css';
+import './styles/wall.css';
 
 const root = document.getElementById('root');
 if (!root) throw new Error('root element not found');
