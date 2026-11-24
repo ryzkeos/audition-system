@@ -85,7 +85,7 @@ scoring: saving a score auto approves a pending applicant when the score is at o
 
 ### home
 
-- `/` shows a full screen landing page on a pure black surface with a faint halo near the lamp. the rough wall texture only shows where the light reaches. a hanging lamp sways, settles, then widens its cone to light the title and the Get Started button. signed in users are sent straight to their dashboard. reduced motion skips the animation.
+- `/` shows a full screen landing page on a pure black surface with a faint halo near the lamp. the rough wall texture only shows where the light reaches. a hanging lamp sways, settles, then widens its cone to light the title and the Get Started button, after which a slow glint sweeps across the title in a loop. signed in users are sent straight to their dashboard. reduced motion skips the animation.
 
 ### admin ui
 

@@ -1,11 +1,18 @@
 import { Link } from 'react-router-dom';
 
-function Heading() {
+function Heading({ shine = false }: { shine?: boolean }) {
   return (
     <div className="landing-heading">
-      <h1 className="landing-title">
-        Audisys <span>Talent</span>
-      </h1>
+      <div className="landing-titlewrap">
+        <h1 className="landing-title">
+          Audisys <span>Talent</span>
+        </h1>
+        {shine ? (
+          <p className="landing-title landing-shine">
+            Audisys <span>Talent</span>
+          </p>
+        ) : null}
+      </div>
       <p className="landing-subtitle">Audition and Talent Management System</p>
     </div>
   );
@@ -32,7 +39,7 @@ export function LandingPage() {
           <div className="lit-mask">
             <div className="lit">
               <div className="landing-content">
-                <Heading />
+                <Heading shine />
                 <span className="btn landing-cta">Get Started</span>
               </div>
             </div>

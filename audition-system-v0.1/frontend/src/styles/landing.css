@@ -19,7 +19,7 @@
 .landing {
   --stage-bg: #000;
   --stage-text: #f2f2f4;
-  --stage-muted: #a3a3ad;
+  --stage-muted: #8f8f9a;
   --light: 255 243 220;
   --apex: 28vh;
 
@@ -77,7 +77,32 @@
   font-weight: 600;
   letter-spacing: -0.035em;
   line-height: 1.1;
-  color: var(--stage-text);
+  color: #c8c8cf;
+}
+
+.landing-titlewrap {
+  position: relative;
+}
+
+.landing-shine {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  color: #fff;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(100deg, transparent 0%, transparent 38%, rgb(0 0 0 / 0.9) 50%, transparent 62%, transparent 100%);
+  mask-image: linear-gradient(100deg, transparent 0%, transparent 38%, rgb(0 0 0 / 0.9) 50%, transparent 62%, transparent 100%);
+  -webkit-mask-size: 260% 100%;
+  mask-size: 260% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: 160% 0;
+  mask-position: 160% 0;
+  animation: sweep 8s ease-in-out 11.4s infinite;
+}
+
+.landing-title.landing-shine span {
+  color: #fff;
 }
 
 .landing-title span {
@@ -271,6 +296,18 @@
   }
 }
 
+@keyframes sweep {
+  0% {
+    -webkit-mask-position: 160% 0;
+    mask-position: 160% 0;
+  }
+  55%,
+  100% {
+    -webkit-mask-position: -60% 0;
+    mask-position: -60% 0;
+  }
+}
+
 @keyframes glow {
   from {
     --glow: 0;
@@ -283,5 +320,9 @@
 @media (prefers-reduced-motion: reduce) {
   .landing {
     animation: none;
+  }
+
+  .landing-shine {
+    display: none;
   }
 }
