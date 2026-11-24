@@ -25,7 +25,7 @@ export function LandingPage() {
       <div className="landing-stage landing-dim">
         <div className="landing-content">
           <Heading />
-          <Link to="/login" className="btn landing-cta">
+          <Link to="/dashboard" className="btn landing-cta">
             Get Started
           </Link>
         </div>
