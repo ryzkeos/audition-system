@@ -185,19 +185,19 @@
     transparent calc(var(--half) * 2),
     transparent 360deg
   );
-  -webkit-mask-image: radial-gradient(circle at 50% 0, #000 0, rgb(0 0 0 / 0.6) 75vmax, transparent 130vmax);
-  mask-image: radial-gradient(circle at 50% 0, #000 0, rgb(0 0 0 / 0.6) 75vmax, transparent 130vmax);
+  -webkit-mask-image: radial-gradient(circle at 50% 0, #000 0, rgb(0 0 0 / 0.5) 48vmax, transparent 92vmax);
+  mask-image: radial-gradient(circle at 50% 0, #000 0, rgb(0 0 0 / 0.5) 48vmax, transparent 92vmax);
 }
 
 .wall-mask {
   opacity: var(--glow);
   -webkit-mask-image:
     conic-gradient(from calc(180deg - var(--half)) at 50% 0, transparent 0deg, #000 calc(var(--half) * 0.25), #000 calc(var(--half) * 1.75), transparent calc(var(--half) * 2), transparent 360deg),
-    radial-gradient(circle at 50% 0, #000 0, rgb(0 0 0 / 0.55) 55vmax, transparent 120vmax);
+    radial-gradient(circle at 50% 0, #000 0, rgb(0 0 0 / 0.45) 42vmax, transparent 88vmax);
   -webkit-mask-composite: source-in;
   mask-image:
     conic-gradient(from calc(180deg - var(--half)) at 50% 0, transparent 0deg, #000 calc(var(--half) * 0.25), #000 calc(var(--half) * 1.75), transparent calc(var(--half) * 2), transparent 360deg),
-    radial-gradient(circle at 50% 0, #000 0, rgb(0 0 0 / 0.55) 55vmax, transparent 120vmax);
+    radial-gradient(circle at 50% 0, #000 0, rgb(0 0 0 / 0.45) 42vmax, transparent 88vmax);
   mask-composite: intersect;
 }
 
