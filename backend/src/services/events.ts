@@ -23,7 +23,20 @@ export interface EventInput {
 }
 
 function today(now: Date): string {
-  return now.toISOString().slice(0, 10);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
+export type EventStatus = 'open' | 'upcoming' | 'ended';
+
+export function event_status(
+  event: Pick<EventRow, 'open_date' | 'close_date'>,
+  now: Date = new Date(),
+): EventStatus {
+  const day = today(now);
+  if (event.open_date && day < event.open_date) return 'upcoming';
+  if (event.close_date && day > event.close_date) return 'ended';
+  return 'open';
 }
 
 export function is_event_open(
@@ -150,4 +163,20 @@ export function list_open_events(
   return list_events(db)
     .filter((event) => is_event_open(event, now))
     .map((event) => ({ ...event, categories: list_categories(db, event.id) }));
+}
+
+const STATUS_ORDER: Record<EventStatus, number> = { open: 0, upcoming: 1, ended: 2 };
+
+export function list_public_events(
+  db: Db,
+  now: Date = new Date(),
+): Array<EventRow & { status: EventStatus; categories: CategoryRow[] }> {
+  return list_events(db)
+    .filter((event) => event.is_active === 1)
+    .map((event) => ({
+      ...event,
+      status: event_status(event, now),
+      categories: list_categories(db, event.id),
+    }))
+    .sort((a, b) => STATUS_ORDER[a.status] - STATUS_ORDER[b.status] || b.id - a.id);
 }

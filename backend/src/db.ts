@@ -11,7 +11,15 @@ export function open_db(file: string): Db {
   db.exec('PRAGMA journal_mode = WAL');
   db.exec('PRAGMA foreign_keys = ON');
   db.exec(SCHEMA);
+  add_missing_columns(db);
   return db;
+}
+
+function add_missing_columns(db: Db): void {
+  const columns = db.prepare('PRAGMA table_info(users)').all() as unknown as Array<{ name: string }>;
+  for (const column of ['full_name', 'phone']) {
+    if (!columns.some((c) => c.name === column)) db.exec(`ALTER TABLE users ADD COLUMN ${column} TEXT`);
+  }
 }
 
 const depths = new WeakMap<Db, number>();

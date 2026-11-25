@@ -6,6 +6,7 @@ import { AppError } from '../errors';
 import { ALLOWED_MIME, media_file, save_upload } from '../uploads';
 import * as ap from '../services/applicants';
 import { list_messages, send_message } from '../services/collab';
+import { change_own_password, get_profile, parse_profile_input, update_profile } from '../services/profile';
 import {
   list_notifications,
   mark_all_read,
@@ -17,6 +18,26 @@ import { body_of, wrap } from './wrap';
 
 export function user_routes(db: Db): Router {
   const router = Router();
+
+  router.get('/profile', (req, res) => {
+    res.json({ profile: get_profile(db, req.user!.id) });
+  });
+
+  router.put(
+    '/profile',
+    wrap((req, res) => {
+      res.json({ profile: update_profile(db, req.user!.id, parse_profile_input(body_of(req))) });
+    }),
+  );
+
+  router.put(
+    '/profile/password',
+    wrap(async (req, res) => {
+      const body = body_of(req);
+      await change_own_password(db, req.user!.id, body.current_password, body.new_password);
+      res.json({ ok: true });
+    }),
+  );
 
   router.get('/applications', (req, res) => {
     res.json({ applications: ap.user_applications(db, req.user!.id) });
