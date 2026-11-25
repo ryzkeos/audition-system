@@ -38,7 +38,7 @@ npm install
 npm run dev
 ```
 
-open http://localhost:5173. vite proxies `/api` to the backend on port 4000.
+open http://localhost:6003. the frontend runs on port 6003 and the backend on port 4003, both hosted on 0.0.0.0 so other devices on the network can reach them at `http://<your ip>:6003`. vite proxies `/api` to the backend. the origin check allows the origins in `FRONTEND_ORIGIN` (comma separated) and any request whose origin matches the host it was sent to.
 
 ## usage
 
@@ -85,7 +85,7 @@ scoring: saving a score auto approves a pending applicant when the score is at o
 
 ### home
 
-- `/` shows a full screen landing page on a pure black surface with a faint halo near the lamp. the rough wall texture only shows where the light reaches. the page starts dark, then a narrow low angle beam comes up and sways like a hanging lamp, settles, then slowly widens its cone to light the title and the Get Started button, after which a slow glint sweeps across the title in a loop. the word Talent changes font every 0.2 seconds. signed in users are sent straight to their dashboard. reduced motion skips the animation.
+- `/` shows a full screen landing page on a pure black surface with a faint halo near the lamp. the rough wall texture only shows where the light reaches. the page starts dark, then a narrow low angle beam comes up and sways like a hanging lamp, settles, then slowly widens its cone to light the title and the Get Started button, after which a slow glint sweeps across the title in a loop. the word Talent changes font every 0.2 seconds. signed in users are sent straight to their dashboard. the button opens the dashboard. reduced motion skips the animation.
 
 ### admin ui
 
@@ -115,3 +115,11 @@ published: 2026-11-22
 ## version history
 
 - v0.1: project setup, data model, linked_list module, auth, backend domain (events, stages, applicants, scoring, notes, messages, notifications, overview, csv, audit, uploads), admin ui, applicant ui
+
+### dashboard
+
+- `/dashboard` lists every open audition event with its dates and talent categories. guests and signed in users can both open it, guests see Log In to Apply, applicants see Apply Now, admins just browse. signed in applicants land here after login. `GET /api/events/open` is public.
+
+### wall background
+
+- every page sits on the same rough wall texture as the landing page, faint and strongest at the top. it adapts to the dark and light themes.

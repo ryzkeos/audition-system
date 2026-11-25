@@ -15,6 +15,7 @@ import { LinkCheckPage } from './pages/admin/LinkCheckPage';
 import { OverviewPage } from './pages/admin/OverviewPage';
 import { UsersPage } from './pages/admin/UsersPage';
 import { ApplyPage } from './pages/user/ApplyPage';
+import { DashboardPage } from './pages/user/DashboardPage';
 import { MyApplicationsPage } from './pages/user/MyApplicationsPage';
 import { UserLayout } from './pages/user/UserLayout';
 import { NotificationsBell } from './ui/NotificationsBell';
@@ -46,7 +47,16 @@ function Shell({ children }: { children: ReactNode }) {
             <button type="button" className="btn btn-quiet" onClick={sign_out}>
               Log Out
             </button>
-          ) : null}
+          ) : (
+            <>
+              <Link to="/login" className="btn btn-quiet">
+                Log In
+              </Link>
+              <Link to="/signup" className="btn">
+                Sign Up
+              </Link>
+            </>
+          )}
         </div>
       </header>
       {children}
@@ -119,6 +129,7 @@ function Routed() {
             </Gate>
           }
         />
+        <Route path="/dashboard" element={<DashboardPage />} />
         <Route
           path="/login"
           element={status === 'loading' ? <Gate>{null}</Gate> : <AuthForm mode="login" password_reset_enabled={reset_enabled} />}

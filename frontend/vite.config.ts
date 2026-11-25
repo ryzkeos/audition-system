@@ -4,10 +4,17 @@ import { defineConfig } from 'vite';
 export default defineConfig({
   plugins: [react()],
   server: {
-    port: 5173,
+    host: '0.0.0.0',
+    port: 6003,
+    strictPort: true,
     proxy: {
-      '/api': 'http://localhost:4000',
-      '/uploads': 'http://localhost:4000',
+      '/api': 'http://localhost:4003',
+      '/uploads': 'http://localhost:4003',
     },
+  },
+  preview: {
+    host: '0.0.0.0',
+    port: 6003,
+    strictPort: true,
   },
 });

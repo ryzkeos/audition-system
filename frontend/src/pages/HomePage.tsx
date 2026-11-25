@@ -4,5 +4,5 @@ import { useAuth } from '../auth/AuthContext';
 export function HomePage() {
   const { user } = useAuth();
   if (!user) return null;
-  return <Navigate to={user.role === 'admin' ? '/admin/board' : '/applications'} replace />;
+  return <Navigate to={user.role === 'admin' ? '/admin/board' : '/dashboard'} replace />;
 }

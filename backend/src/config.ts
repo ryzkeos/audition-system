@@ -12,8 +12,12 @@ function num(value: string | undefined, fallback: number): number {
 }
 
 export const config = {
-  port: num(process.env.PORT, 4000),
-  frontendOrigin: process.env.FRONTEND_ORIGIN ?? 'http://localhost:5173',
+  port: num(process.env.PORT, 4003),
+  host: process.env.HOST?.trim() || '0.0.0.0',
+  frontendOrigins: (process.env.FRONTEND_ORIGIN ?? 'http://localhost:6003')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter((origin) => origin !== ''),
   dbPath: path.resolve(process.env.DB_PATH ?? './data/audition.db'),
   uploadDir: path.resolve(process.env.UPLOAD_DIR ?? './uploads'),
   maxUploadMb: num(process.env.MAX_UPLOAD_MB, 10),

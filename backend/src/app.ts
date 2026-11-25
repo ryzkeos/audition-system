@@ -7,6 +7,7 @@ import { admin_routes } from './routes/admin';
 import { auth_routes } from './routes/auth';
 import { password_reset_insecure_stub } from './routes/password_reset_insecure_stub';
 import { user_routes } from './routes/user';
+import { list_open_events } from './services/events';
 
 const handle_errors: ErrorRequestHandler = (err, _req, res, _next) => {
   if (err instanceof AppError) {
@@ -48,6 +49,10 @@ export function create_app(db: Db): express.Express {
   });
   app.get('/api/config', (_req, res) => {
     res.json({ password_reset_enabled: config.passwordResetEnabled });
+  });
+
+  app.get('/api/events/open', (_req, res) => {
+    res.json({ events: list_open_events(db) });
   });
 
   app.use('/api/auth/password-reset', password_reset_insecure_stub(db));
