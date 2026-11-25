@@ -104,9 +104,8 @@
   margin: 0;
   font-size: clamp(2.25rem, 9vw, 5.25rem);
   font-weight: 600;
-  letter-spacing: 0.01em;
+  letter-spacing: -0.035em;
   line-height: 1.1;
-  text-transform: uppercase;
   color: #c8c8cf;
 }
 
@@ -138,7 +137,7 @@
 .landing-title span {
   display: inline-block;
   vertical-align: top;
-  width: 4.3em;
+  width: 4em;
   height: 1.1em;
   line-height: 1.1;
   white-space: nowrap;
@@ -151,7 +150,8 @@
 .landing-subtitle {
   margin: 0;
   font-size: var(--text-sm);
-  letter-spacing: 0.08em;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
   color: var(--stage-muted);
 }
 

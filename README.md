@@ -85,7 +85,7 @@ scoring: saving a score auto approves a pending applicant when the score is at o
 
 ### home
 
-- `/` shows a full screen landing page on a pure black surface with a faint halo near the lamp. the rough wall texture only shows where the light reaches. the page starts dark, then a narrow beam comes up pointing straight down, then slowly spreads its cone to light the title and the Get Started button, after which a slow glint sweeps across the title in a loop. the title is all capitals and the word Talent cycles through 10 fonts every 0.1 seconds without changing the height of the title: 5 cursives from the @fontsource packages (installed by `npm install` in `frontend`) alternating with 5 fixed width fonts bundled in `frontend/public/fonts`. the subtitle is in title case. signed in users are sent straight to their dashboard. the button opens the dashboard. reduced motion skips the animation.
+- `/` shows a full screen landing page on a pure black surface with a faint halo near the lamp. the rough wall texture only shows where the light reaches. the page starts dark, then a narrow beam comes up pointing straight down, then slowly spreads its cone to light the title and the Get Started button, after which a slow glint sweeps across the title in a loop. the title is in title case and the word Talent cycles through 10 fonts every 0.1 seconds without changing the height of the title: 5 cursives from the @fontsource packages (installed by `npm install` in `frontend`) alternating with 5 fixed width fonts bundled in `frontend/public/fonts`. the subtitle is all capitals. signed in users are sent straight to their dashboard. the button opens the dashboard. reduced motion skips the animation.
 
 ### admin ui
 
