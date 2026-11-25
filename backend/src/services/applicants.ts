@@ -36,6 +36,7 @@ export interface ApplicantRow {
 export interface AdminApplicant extends ApplicantRow {
   email: string;
   category_name: string;
+  event_name: string;
   stage_name: string;
 }
 
@@ -43,6 +44,7 @@ export interface UserApplication {
   id: number;
   category_id: number;
   category_name: string;
+  event_name: string;
   stage_id: number;
   stage_name: string;
   name: string;
@@ -63,8 +65,9 @@ const A_COLUMNS = COLUMNS.split(', ')
 const ADMIN_FROM = `FROM applicant a
   JOIN users u ON u.id = a.user_id
   JOIN talent_category c ON c.id = a.category_id
+  JOIN audition_event ev ON ev.id = c.event_id
   JOIN stage s ON s.id = a.stage_id`;
-const ADMIN_SELECT = `SELECT ${A_COLUMNS}, u.email AS email, c.name AS category_name, s.name AS stage_name ${ADMIN_FROM}`;
+const ADMIN_SELECT = `SELECT ${A_COLUMNS}, u.email AS email, c.name AS category_name, ev.name AS event_name, s.name AS stage_name ${ADMIN_FROM}`;
 
 export function load_applicant(db: Db, id: number): ApplicantRow {
   const row = db
@@ -85,11 +88,12 @@ export function admin_applicant(db: Db, id: number): AdminApplicant {
 function user_view(db: Db, id: number): UserApplication {
   const row = db
     .prepare(
-      `SELECT a.id, a.category_id, c.name AS category_name, a.stage_id, s.name AS stage_name,
+      `SELECT a.id, a.category_id, c.name AS category_name, ev.name AS event_name, a.stage_id, s.name AS stage_name,
               a.name, a.talent, a.media_url, a.status, a.reject_reason, a.score,
               a.audition_slot, a.created_at
        FROM applicant a
        JOIN talent_category c ON c.id = a.category_id
+       JOIN audition_event ev ON ev.id = c.event_id
        JOIN stage s ON s.id = a.stage_id
        WHERE a.id = ? AND a.deleted_at IS NULL`,
     )
@@ -204,11 +208,12 @@ export function withdraw(db: Db, user_id: number, id: number): UserApplication {
 export function user_applications(db: Db, user_id: number): UserApplication[] {
   return db
     .prepare(
-      `SELECT a.id, a.category_id, c.name AS category_name, a.stage_id, s.name AS stage_name,
+      `SELECT a.id, a.category_id, c.name AS category_name, ev.name AS event_name, a.stage_id, s.name AS stage_name,
               a.name, a.talent, a.media_url, a.status, a.reject_reason, a.score,
               a.audition_slot, a.created_at
        FROM applicant a
        JOIN talent_category c ON c.id = a.category_id
+       JOIN audition_event ev ON ev.id = c.event_id
        JOIN stage s ON s.id = a.stage_id
        WHERE a.user_id = ? AND a.deleted_at IS NULL ORDER BY a.id DESC`,
     )
@@ -426,6 +431,7 @@ export function bulk_action(db: Db, actor_id: number, input: BulkInput): { proce
 export const SORTS = ['created_at', 'name', 'score', 'status', 'id'] as const;
 
 export interface ListFilters {
+  event_id?: number;
   category_id?: number;
   stage_id?: number;
   status?: Status;
@@ -440,6 +446,7 @@ export function parse_list_query(query: Record<string, unknown>): ListFilters {
     sort: query.sort === undefined ? 'created_at' : valid_enum(query.sort, 'sort', SORTS),
     dir: query.dir === undefined ? 'desc' : valid_enum(query.dir, 'dir', ['asc', 'desc'] as const),
   };
+  if (query.event_id !== undefined) filters.event_id = valid_id(query.event_id, 'event_id');
   if (query.category_id !== undefined) filters.category_id = valid_id(query.category_id, 'category_id');
   if (query.stage_id !== undefined) filters.stage_id = valid_id(query.stage_id, 'stage_id');
   if (query.status !== undefined) filters.status = valid_enum(query.status, 'status', STATUSES);
@@ -451,6 +458,10 @@ export function parse_list_query(query: Record<string, unknown>): ListFilters {
 function build_where(filters: ListFilters): { sql: string; params: Array<string | number> } {
   const clauses = ['a.deleted_at IS NULL'];
   const params: Array<string | number> = [];
+  if (filters.event_id !== undefined) {
+    clauses.push('c.event_id = ?');
+    params.push(filters.event_id);
+  }
   if (filters.category_id !== undefined) {
     clauses.push('a.category_id = ?');
     params.push(filters.category_id);

@@ -62,3 +62,21 @@ describe('profile', () => {
     await assert.rejects(() => pr.change_own_password(db, id, 'old password 1', 'another one 1'), { code: 'validation_error' });
   });
 });
+
+describe('applicant event filter', () => {
+  it('filters by event and returns the event name', async () => {
+    const { make_category, make_stage } = await import('./helpers');
+    const ap = await import('../src/services/applicants');
+    const db = make_db();
+    const user = make_user(db, 'u@test.local');
+    const category = make_category(db, 'singing');
+    make_stage(db, category, 'round a');
+    db.prepare('UPDATE audition_event SET is_active = 1').run();
+    const created = ap.apply(db, user, { category_id: category, name: 'Ana', talent: 'singing', media_url: null });
+    assert.equal(created.event_name, 'event');
+    const event_id = (db.prepare('SELECT event_id FROM talent_category WHERE id = ?').get(category) as unknown as { event_id: number }).event_id;
+    const hit = ap.list_applicants(db, ap.parse_list_query({ event_id: String(event_id) }), null);
+    const miss = ap.list_applicants(db, ap.parse_list_query({ event_id: String(event_id + 1) }), null);
+    assert.deepEqual([hit.total, miss.total, hit.items[0]?.event_name], [1, 0, 'event']);
+  });
+});
