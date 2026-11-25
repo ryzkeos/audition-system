@@ -32,9 +32,9 @@
   color: var(--stage-text);
   isolation: isolate;
   animation:
-    swing 8s linear both,
-    widen 2.8s ease-in-out 8.2s both,
-    glow 1.4s ease-out both;
+    swing 8s linear 0.6s both,
+    widen 5s ease-in-out 8.8s both,
+    glow 1.6s ease-out 0.6s both;
 }
 
 .landing-halo {
@@ -98,7 +98,7 @@
   mask-repeat: no-repeat;
   -webkit-mask-position: 160% 0;
   mask-position: 160% 0;
-  animation: sweep 8s ease-in-out 11.4s infinite;
+  animation: sweep 8s ease-in-out 14s infinite;
 }
 
 .landing-title.landing-shine span {
@@ -106,8 +106,12 @@
 }
 
 .landing-title span {
+  display: inline-block;
+  min-width: 3.9em;
+  text-align: left;
   font-weight: 300;
   color: var(--stage-muted);
+  animation: talent-fonts 2s step-end 0.6s infinite;
 }
 
 .landing-subtitle {
@@ -289,7 +293,7 @@
 
 @keyframes widen {
   from {
-    --half: 10deg;
+    --half: 6deg;
   }
   to {
     --half: 40deg;
@@ -305,6 +309,39 @@
   100% {
     -webkit-mask-position: -60% 0;
     mask-position: -60% 0;
+  }
+}
+
+@keyframes talent-fonts {
+  0% {
+    font-family: Georgia, serif;
+  }
+  10% {
+    font-family: 'Courier New', monospace;
+  }
+  20% {
+    font-family: Impact, 'Arial Narrow', sans-serif;
+  }
+  30% {
+    font-family: 'Brush Script MT', 'Segoe Script', cursive;
+  }
+  40% {
+    font-family: 'Trebuchet MS', Helvetica, sans-serif;
+  }
+  50% {
+    font-family: 'Palatino Linotype', Palatino, 'Book Antiqua', serif;
+  }
+  60% {
+    font-family: 'Lucida Console', Monaco, monospace;
+  }
+  70% {
+    font-family: Papyrus, fantasy;
+  }
+  80% {
+    font-family: 'Arial Black', Gadget, sans-serif;
+  }
+  90% {
+    font-family: 'Times New Roman', Times, serif;
   }
 }
 
@@ -324,5 +361,9 @@
 
   .landing-shine {
     display: none;
+  }
+
+  .landing-title span {
+    animation: none;
   }
 }
