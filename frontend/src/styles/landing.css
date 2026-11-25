@@ -1,7 +1,81 @@
-@property --swing {
-  syntax: '<angle>';
-  inherits: true;
-  initial-value: 0deg;
+@font-face {
+  font-family: tf-a;
+  src: local('Brush Script MT');
+  ascent-override: 95%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: tf-b;
+  src: local('Courier New');
+  ascent-override: 95%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: tf-c;
+  src: local('Segoe Script');
+  ascent-override: 95%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: tf-d;
+  src: local('Lucida Console');
+  ascent-override: 95%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: tf-e;
+  src: local('Lucida Handwriting');
+  ascent-override: 95%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: tf-f;
+  src: local(Consolas);
+  ascent-override: 95%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: tf-g;
+  src: local('Apple Chancery');
+  ascent-override: 95%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: tf-h;
+  src: local(Menlo), local(Monaco);
+  ascent-override: 95%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: tf-i;
+  src: local('Snell Roundhand');
+  ascent-override: 95%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: tf-j;
+  src: local('Andale Mono'), local('DejaVu Sans Mono');
+  ascent-override: 95%;
+  descent-override: 25%;
+  line-gap-override: 0%;
 }
 
 @property --half {
@@ -32,8 +106,7 @@
   color: var(--stage-text);
   isolation: isolate;
   animation:
-    swing 8s linear 0.6s both,
-    widen 5s ease-in-out 8.8s both,
+    widen 5s ease-in-out 2.4s both,
     glow 1.6s ease-out 0.6s both;
 }
 
@@ -98,7 +171,7 @@
   mask-repeat: no-repeat;
   -webkit-mask-position: 160% 0;
   mask-position: 160% 0;
-  animation: sweep 8s ease-in-out 14s infinite;
+  animation: sweep 8s ease-in-out 7.8s infinite;
 }
 
 .landing-title.landing-shine span {
@@ -107,11 +180,15 @@
 
 .landing-title span {
   display: inline-block;
-  min-width: 3.9em;
+  vertical-align: top;
+  width: 3.9em;
+  height: 1.1em;
+  line-height: 1.1;
+  white-space: nowrap;
   text-align: left;
   font-weight: 300;
   color: var(--stage-muted);
-  animation: talent-fonts 2s step-end 0.6s infinite;
+  animation: talent-fonts 1s step-end 0.6s infinite;
 }
 
 .landing-subtitle {
@@ -158,7 +235,6 @@
   top: calc(var(--apex) * -1);
   width: 0;
   height: 0;
-  transform: rotate(var(--swing));
   transform-origin: 0 0;
   pointer-events: none;
 }
@@ -212,8 +288,6 @@
   width: 100vw;
   height: 100vh;
   height: 100dvh;
-  transform-origin: 50vw calc(var(--apex) * -1);
-  transform: rotate(calc(var(--swing) * -1));
   opacity: 0.17;
   background: var(--wall-texture);
 }
@@ -247,46 +321,6 @@
   height: 100dvh;
   display: grid;
   place-items: center;
-  transform-origin: 50vw calc(var(--apex) * -1);
-  transform: rotate(calc(var(--swing) * -1));
-}
-
-@keyframes swing {
-  0% {
-    --swing: 27deg;
-    animation-timing-function: ease-in-out;
-  }
-  13% {
-    --swing: -21deg;
-    animation-timing-function: ease-in-out;
-  }
-  26% {
-    --swing: 15deg;
-    animation-timing-function: ease-in-out;
-  }
-  38% {
-    --swing: -10deg;
-    animation-timing-function: ease-in-out;
-  }
-  50% {
-    --swing: 6deg;
-    animation-timing-function: ease-in-out;
-  }
-  61% {
-    --swing: -3.5deg;
-    animation-timing-function: ease-in-out;
-  }
-  72% {
-    --swing: 2deg;
-    animation-timing-function: ease-in-out;
-  }
-  83% {
-    --swing: -0.8deg;
-    animation-timing-function: ease-in-out;
-  }
-  100% {
-    --swing: 0deg;
-  }
 }
 
 @keyframes widen {
@@ -312,34 +346,34 @@
 
 @keyframes talent-fonts {
   0% {
-    font-family: Georgia, serif;
+    font-family: tf-a, cursive;
   }
   10% {
-    font-family: 'Courier New', monospace;
+    font-family: tf-b, monospace;
   }
   20% {
-    font-family: Impact, 'Arial Narrow', sans-serif;
+    font-family: tf-c, cursive;
   }
   30% {
-    font-family: 'Brush Script MT', 'Segoe Script', cursive;
+    font-family: tf-d, monospace;
   }
   40% {
-    font-family: 'Trebuchet MS', Helvetica, sans-serif;
+    font-family: tf-e, cursive;
   }
   50% {
-    font-family: 'Palatino Linotype', Palatino, 'Book Antiqua', serif;
+    font-family: tf-f, monospace;
   }
   60% {
-    font-family: 'Lucida Console', Monaco, monospace;
+    font-family: tf-g, cursive;
   }
   70% {
-    font-family: Papyrus, fantasy;
+    font-family: tf-h, monospace;
   }
   80% {
-    font-family: 'Arial Black', Gadget, sans-serif;
+    font-family: tf-i, cursive;
   }
   90% {
-    font-family: 'Times New Roman', Times, serif;
+    font-family: tf-j, monospace;
   }
 }
 
