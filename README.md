@@ -85,7 +85,7 @@ scoring: saving a score auto approves a pending applicant when the score is at o
 
 ### home
 
-- `/` shows a full screen landing page on a pure black surface with a faint halo near the lamp. the rough wall texture only shows where the light reaches. the page starts dark, then a narrow beam comes up pointing straight down, then slowly spreads its cone to light the title and the Get Started button, after which a slow glint sweeps across the title in a loop. the word Talent cycles through cursive and fixed width fonts every 0.1 seconds without changing the height of the title. signed in users are sent straight to their dashboard. the button opens the dashboard. reduced motion skips the animation.
+- `/` shows a full screen landing page on a pure black surface with a faint halo near the lamp. the rough wall texture only shows where the light reaches. the page starts dark, then a narrow beam comes up pointing straight down, then slowly spreads its cone to light the title and the Get Started button, after which a slow glint sweeps across the title in a loop. the word Talent cycles through 10 bundled fonts (2 cursive, 8 fixed width, in `frontend/public/fonts`, licenses listed there) every 0.1 seconds without changing the height of the title. signed in users are sent straight to their dashboard. the button opens the dashboard. reduced motion skips the animation.
 
 ### admin ui
 

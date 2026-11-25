@@ -1,6 +1,7 @@
 @font-face {
   font-family: tf-a;
-  src: local('Brush Script MT');
+  src: url('/fonts/chorus.woff') format('woff');
+  font-display: swap;
   ascent-override: 95%;
   descent-override: 25%;
   line-gap-override: 0%;
@@ -8,7 +9,8 @@
 
 @font-face {
   font-family: tf-b;
-  src: local('Courier New');
+  src: url('/fonts/dm-mono.woff') format('woff');
+  font-display: swap;
   ascent-override: 95%;
   descent-override: 25%;
   line-gap-override: 0%;
@@ -16,7 +18,8 @@
 
 @font-face {
   font-family: tf-c;
-  src: local('Segoe Script');
+  src: url('/fonts/nothing-you-could-do.woff') format('woff');
+  font-display: swap;
   ascent-override: 95%;
   descent-override: 25%;
   line-gap-override: 0%;
@@ -24,7 +27,8 @@
 
 @font-face {
   font-family: tf-d;
-  src: local('Lucida Console');
+  src: url('/fonts/geist-mono.woff') format('woff');
+  font-display: swap;
   ascent-override: 95%;
   descent-override: 25%;
   line-gap-override: 0%;
@@ -32,7 +36,8 @@
 
 @font-face {
   font-family: tf-e;
-  src: local('Lucida Handwriting');
+  src: url('/fonts/jetbrains-mono.woff') format('woff');
+  font-display: swap;
   ascent-override: 95%;
   descent-override: 25%;
   line-gap-override: 0%;
@@ -40,7 +45,8 @@
 
 @font-face {
   font-family: tf-f;
-  src: local(Consolas);
+  src: url('/fonts/ibm-plex-mono.woff') format('woff');
+  font-display: swap;
   ascent-override: 95%;
   descent-override: 25%;
   line-gap-override: 0%;
@@ -48,7 +54,8 @@
 
 @font-face {
   font-family: tf-g;
-  src: local('Apple Chancery');
+  src: url('/fonts/red-hat-mono.woff') format('woff');
+  font-display: swap;
   ascent-override: 95%;
   descent-override: 25%;
   line-gap-override: 0%;
@@ -56,7 +63,8 @@
 
 @font-face {
   font-family: tf-h;
-  src: local(Menlo), local(Monaco);
+  src: url('/fonts/anonymous-pro.woff') format('woff');
+  font-display: swap;
   ascent-override: 95%;
   descent-override: 25%;
   line-gap-override: 0%;
@@ -64,7 +72,8 @@
 
 @font-face {
   font-family: tf-i;
-  src: local('Snell Roundhand');
+  src: url('/fonts/tex-gyre-cursor.woff') format('woff');
+  font-display: swap;
   ascent-override: 95%;
   descent-override: 25%;
   line-gap-override: 0%;
@@ -72,7 +81,8 @@
 
 @font-face {
   font-family: tf-j;
-  src: local('Andale Mono'), local('DejaVu Sans Mono');
+  src: url('/fonts/liberation-mono.woff') format('woff');
+  font-display: swap;
   ascent-override: 95%;
   descent-override: 25%;
   line-gap-override: 0%;
