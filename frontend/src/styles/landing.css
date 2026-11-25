@@ -1,13 +1,4 @@
 @font-face {
-  font-family: tf-a;
-  src: url('/fonts/chorus.woff') format('woff');
-  font-display: swap;
-  ascent-override: 95%;
-  descent-override: 25%;
-  line-gap-override: 0%;
-}
-
-@font-face {
   font-family: tf-b;
   src: url('/fonts/dm-mono.woff') format('woff');
   font-display: swap;
@@ -17,26 +8,8 @@
 }
 
 @font-face {
-  font-family: tf-c;
-  src: url('/fonts/nothing-you-could-do.woff') format('woff');
-  font-display: swap;
-  ascent-override: 95%;
-  descent-override: 25%;
-  line-gap-override: 0%;
-}
-
-@font-face {
   font-family: tf-d;
   src: url('/fonts/geist-mono.woff') format('woff');
-  font-display: swap;
-  ascent-override: 95%;
-  descent-override: 25%;
-  line-gap-override: 0%;
-}
-
-@font-face {
-  font-family: tf-e;
-  src: url('/fonts/jetbrains-mono.woff') format('woff');
   font-display: swap;
   ascent-override: 95%;
   descent-override: 25%;
@@ -55,33 +28,6 @@
 @font-face {
   font-family: tf-g;
   src: url('/fonts/red-hat-mono.woff') format('woff');
-  font-display: swap;
-  ascent-override: 95%;
-  descent-override: 25%;
-  line-gap-override: 0%;
-}
-
-@font-face {
-  font-family: tf-h;
-  src: url('/fonts/anonymous-pro.woff') format('woff');
-  font-display: swap;
-  ascent-override: 95%;
-  descent-override: 25%;
-  line-gap-override: 0%;
-}
-
-@font-face {
-  font-family: tf-i;
-  src: url('/fonts/tex-gyre-cursor.woff') format('woff');
-  font-display: swap;
-  ascent-override: 95%;
-  descent-override: 25%;
-  line-gap-override: 0%;
-}
-
-@font-face {
-  font-family: tf-j;
-  src: url('/fonts/liberation-mono.woff') format('woff');
   font-display: swap;
   ascent-override: 95%;
   descent-override: 25%;
@@ -158,8 +104,9 @@
   margin: 0;
   font-size: clamp(2.25rem, 9vw, 5.25rem);
   font-weight: 600;
-  letter-spacing: -0.035em;
+  letter-spacing: 0.01em;
   line-height: 1.1;
+  text-transform: uppercase;
   color: #c8c8cf;
 }
 
@@ -191,7 +138,7 @@
 .landing-title span {
   display: inline-block;
   vertical-align: top;
-  width: 3.9em;
+  width: 4.3em;
   height: 1.1em;
   line-height: 1.1;
   white-space: nowrap;
@@ -204,8 +151,7 @@
 .landing-subtitle {
   margin: 0;
   font-size: var(--text-sm);
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
+  letter-spacing: 0.08em;
   color: var(--stage-muted);
 }
 
@@ -356,34 +302,34 @@
 
 @keyframes talent-fonts {
   0% {
-    font-family: tf-a, cursive;
+    font-family: 'Dancing Script', cursive;
   }
   10% {
     font-family: tf-b, monospace;
   }
   20% {
-    font-family: tf-c, cursive;
+    font-family: Pacifico, cursive;
   }
   30% {
     font-family: tf-d, monospace;
   }
   40% {
-    font-family: tf-e, cursive;
+    font-family: Satisfy, cursive;
   }
   50% {
-    font-family: tf-f, monospace;
+    font-family: tf-e, monospace;
   }
   60% {
-    font-family: tf-g, cursive;
+    font-family: Courgette, cursive;
   }
   70% {
-    font-family: tf-h, monospace;
+    font-family: tf-f, monospace;
   }
   80% {
-    font-family: tf-i, cursive;
+    font-family: 'Kaushan Script', cursive;
   }
   90% {
-    font-family: tf-j, monospace;
+    font-family: tf-g, monospace;
   }
 }
 

@@ -1,12 +1,9 @@
-fonts used for the cycling word on the landing page, each subset to the letters a to z and A to Z.
+fixed width fonts used for the cycling word on the landing page, each subset to the letters a to z and A to Z.
 
-chorus.woff              TeX Gyre Chorus, GUST Font License
-dm-mono.woff             DM Mono, SIL Open Font License (licenses/DMMono-OFL.txt)
-nothing-you-could-do.woff  Nothing You Could Do, SIL Open Font License (licenses/NothingYouCouldDo-OFL.txt)
-geist-mono.woff          Geist Mono, SIL Open Font License (licenses/GeistMono-OFL.txt)
-jetbrains-mono.woff      JetBrains Mono, SIL Open Font License (licenses/JetBrainsMono-OFL.txt)
-ibm-plex-mono.woff       IBM Plex Mono, SIL Open Font License
-red-hat-mono.woff        Red Hat Mono, SIL Open Font License (licenses/RedHatMono-OFL.txt)
-anonymous-pro.woff       Anonymous Pro, SIL Open Font License
-tex-gyre-cursor.woff     TeX Gyre Cursor, GUST Font License
-liberation-mono.woff     Liberation Mono, SIL Open Font License
+dm-mono.woff          DM Mono, SIL Open Font License (licenses/DMMono-OFL.txt)
+geist-mono.woff       Geist Mono, SIL Open Font License (licenses/GeistMono-OFL.txt)
+jetbrains-mono.woff   JetBrains Mono, SIL Open Font License (licenses/JetBrainsMono-OFL.txt)
+ibm-plex-mono.woff    IBM Plex Mono, SIL Open Font License
+red-hat-mono.woff     Red Hat Mono, SIL Open Font License (licenses/RedHatMono-OFL.txt)
+
+the cursive fonts (Dancing Script, Pacifico, Satisfy, Courgette, Kaushan Script) come from the @fontsource npm packages, all under the SIL Open Font License.

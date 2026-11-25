@@ -1,4 +1,7 @@
+import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
+
+const CURSIVES = ['Dancing Script', 'Pacifico', 'Satisfy', 'Courgette', 'Kaushan Script'];
 
 function Heading({ shine = false }: { shine?: boolean }) {
   return (
@@ -19,6 +22,10 @@ function Heading({ shine = false }: { shine?: boolean }) {
 }
 
 export function LandingPage() {
+  useEffect(() => {
+    for (const family of CURSIVES) void document.fonts.load(`1em '${family}'`, 'TALENT');
+  }, []);
+
   return (
     <main className="landing">
       <div className="landing-halo" aria-hidden="true" />
