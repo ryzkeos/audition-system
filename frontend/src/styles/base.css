@@ -251,6 +251,41 @@ video {
   border-radius: var(--radius-lg);
 }
 
+.empty-state {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  padding: var(--space-6) var(--space-4);
+  text-align: center;
+  background: transparent;
+  border: var(--border-width) dashed color-mix(in srgb, var(--color-text) 20%, transparent);
+  border-radius: var(--radius-lg);
+}
+
+.empty-state-icon {
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  margin-bottom: var(--space-2);
+  color: var(--color-text-muted);
+  background: color-mix(in srgb, var(--color-text) 6%, transparent);
+  border: var(--border-width) solid color-mix(in srgb, var(--color-text) 16%, transparent);
+  border-radius: 50%;
+}
+
+.empty-state strong {
+  font-size: var(--text-lg);
+}
+
+.empty-state .muted {
+  max-width: 32rem;
+}
+
+.empty-state .btn {
+  margin-top: var(--space-2);
+}
+
 @keyframes shimmer {
   to {
     background-position: -200% 0;
