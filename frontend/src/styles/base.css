@@ -253,13 +253,19 @@ video {
 
 .empty-state {
   display: grid;
+  align-content: center;
   justify-items: center;
   gap: var(--space-2);
-  padding: var(--space-6) var(--space-4);
+  min-height: min(45vh, 24rem);
+  padding: var(--space-5) var(--space-4);
   text-align: center;
-  background: transparent;
-  border: var(--border-width) dashed color-mix(in srgb, var(--color-text) 20%, transparent);
-  border-radius: var(--radius-lg);
+  background: none;
+  border: 0;
+}
+
+.stage-col .empty-state,
+.bell-wrap .empty-state {
+  min-height: 12rem;
 }
 
 .empty-state-icon {
