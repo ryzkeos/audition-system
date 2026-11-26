@@ -64,6 +64,11 @@ function ApplicationCard({
           )}
         </div>
       ) : null}
+      {app.reason ? (
+        <p className="event-desc reason" tabIndex={0}>
+          {app.reason}
+        </p>
+      ) : null}
       <div className="btn-row">
         <button type="button" className="btn" onClick={() => onMessages(app)}>
           Messages

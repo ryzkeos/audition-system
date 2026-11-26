@@ -6,7 +6,8 @@ import { ACCEPTED_TYPES, MAX_UPLOAD_MB, user_api } from '../../api/user';
 import { format_date } from '../../lib/format';
 import { useAsync } from '../../lib/useAsync';
 import { FloatField } from '../../ui/FloatField';
-import { SelectField } from '../../ui/Fields';
+import { SelectField, TextAreaField } from '../../ui/Fields';
+import { Icon } from '../../ui/Icon';
 import { EmptyState, ErrorState, SkeletonBlock } from '../../ui/States';
 import { useToast } from '../../ui/ToastProvider';
 
@@ -14,6 +15,7 @@ interface FieldErrors {
   category?: string;
   name?: string;
   talent?: string;
+  reason?: string;
   media?: string;
 }
 
@@ -28,6 +30,7 @@ export function ApplyPage() {
   const [category_id, setCategoryId] = useState('');
   const profile = useAsync(() => user_api.profile(), []);
   const [name, setName] = useState('');
+  const [reason, setReason] = useState('');
   const [talent, setTalent] = useState('');
   const [file, setFile] = useState<File | null>(null);
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -135,6 +138,7 @@ export function ApplyPage() {
     else if (active_categories.has(Number(category_id))) next.category = 'You Already Have an Active Application Here';
     if (name.trim() === '') next.name = 'Enter Your Name';
     if (talent.trim() === '') next.talent = 'Describe Your Talent';
+    if (reason.trim() === '') next.reason = 'Tell Us Why You Would Like to Join';
     setErrors(next);
     setFormError(null);
     if (Object.keys(next).length > 0) return;
@@ -142,20 +146,27 @@ export function ApplyPage() {
     setBusy(true);
     try {
       const media_url = file ? await user_api.upload(file) : null;
-      await user_api.apply({ category_id: Number(category_id), name: name.trim(), talent: talent.trim(), media_url });
+      await user_api.apply({
+        category_id: Number(category_id),
+        name: name.trim(),
+        talent: talent.trim(),
+        reason: reason.trim(),
+        media_url,
+      });
       toast.push('success', 'Application Sent');
       navigate('/applications');
     } catch (err) {
       if (err instanceof ApiError && err.field === 'category_id') setErrors({ category: err.message });
       else if (err instanceof ApiError && err.field === 'name') setErrors({ name: err.message });
       else if (err instanceof ApiError && err.field === 'talent') setErrors({ talent: err.message });
+      else if (err instanceof ApiError && err.field === 'reason') setErrors({ reason: err.message });
       else setFormError(err instanceof Error ? err.message : 'Something Went Wrong, Please Try Again');
       setBusy(false);
     }
   }
 
   return (
-    <main className="page">
+    <main className="page page-narrow">
       <div className="page-head">
         <h1 className="ellipsis" title={event.name}>
           {event.name}
@@ -165,7 +176,7 @@ export function ApplyPage() {
         </Link>
       </div>
       {event.close_date ? <p className="muted">Closes {format_date(event.close_date)}</p> : null}
-      <form className="card form" onSubmit={submit} noValidate>
+      <form className="card form apply-card" onSubmit={submit} noValidate>
         {form_error ? (
           <p className="form-error" role="alert">
             {form_error}
@@ -180,7 +191,16 @@ export function ApplyPage() {
         />
         <FloatField label="Full Name" value={name} maxLength={100} error={errors.name} onChange={(e) => setName(e.target.value)} />
         <FloatField label="Talent" value={talent} maxLength={100} error={errors.talent} onChange={(e) => setTalent(e.target.value)} />
-        <div className="upload-box">
+        <TextAreaField
+          label="Why Would You Like to Join?"
+          rows={4}
+          maxLength={500}
+          value={reason}
+          error={errors.reason}
+          onChange={(e) => setReason(e.target.value)}
+        />
+        <span className="muted counter">{reason.length} / 500</span>
+        <div className="media-field">
           <input
             ref={picker}
             type="file"
@@ -191,26 +211,45 @@ export function ApplyPage() {
               e.target.value = '';
             }}
           />
-          <button type="button" className="btn" onClick={() => picker.current?.click()}>
-            {file ? 'Change Media' : 'Add Photo or Video'}
-          </button>
-          <span className="muted">Optional, JPEG, PNG, WebP, MP4 or WebM, Up to {MAX_UPLOAD_MB} MB</span>
-          {errors.media ? (
-            <p className="field-error" role="alert">
-              {errors.media}
-            </p>
-          ) : null}
           {file && preview ? (
-            <div className="upload-preview">
+            <div className="media-preview">
               {file.type.startsWith('video/') ? (
                 <video src={preview} controls preload="metadata" />
               ) : (
                 <img src={preview} alt="Selected Upload Preview" />
               )}
-              <button type="button" className="btn btn-quiet btn-sm" onClick={() => setFile(null)}>
-                Remove
-              </button>
+              <div className="btn-row">
+                <button type="button" className="btn btn-quiet" onClick={() => picker.current?.click()}>
+                  Change Media
+                </button>
+                <button type="button" className="btn btn-quiet" onClick={() => setFile(null)}>
+                  Remove
+                </button>
+              </div>
             </div>
+          ) : (
+            <button
+              type="button"
+              className="dropzone"
+              onClick={() => picker.current?.click()}
+              onDragOver={(e) => e.preventDefault()}
+              onDrop={(e) => {
+                e.preventDefault();
+                pick_file(e.dataTransfer.files[0] ?? null);
+              }}
+            >
+              <span className="dropzone-icon">
+                <Icon name="upload" size={26} />
+              </span>
+              <strong>Add Photo or Video</strong>
+              <span className="muted">Click or Drop a File Here. Optional, Up to {MAX_UPLOAD_MB} MB</span>
+              <span className="muted">JPEG, PNG, WebP, MP4 or WebM</span>
+            </button>
+          )}
+          {errors.media ? (
+            <p className="field-error" role="alert">
+              {errors.media}
+            </p>
           ) : null}
         </div>
         <button type="submit" className="btn" disabled={busy}>

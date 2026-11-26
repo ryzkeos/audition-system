@@ -32,15 +32,20 @@ export function DashboardPage() {
       <ul className="event-list">
         {events.data.events.map((event) => (
           <li key={event.id} className="event-card">
-            <div className="split">
-              <h2 className="ellipsis" title={event.name}>
-                {event.name}
-              </h2>
-              <span className="badge" data-status={STATUS_TONE[event.status]}>
-                {STATUS_LABEL[event.status]}
-              </span>
+            <div className="event-head">
+              <div className="split">
+                <h2 className="ellipsis" title={event.name}>
+                  {event.name}
+                </h2>
+                <span className="badge" data-status={STATUS_TONE[event.status]}>
+                  {STATUS_LABEL[event.status]}
+                </span>
+              </div>
+              <span className="muted ellipsis period">{window_label(event)}</span>
             </div>
-            <span className="muted ellipsis">{window_label(event)}</span>
+            <p className="event-desc" tabIndex={0}>
+              {event.description ?? 'No Description Yet'}
+            </p>
             {event.categories.length > 0 ? (
               <ul className="event-cats" aria-label="Talent Categories">
                 {event.categories.map((c) => (
@@ -72,7 +77,7 @@ export function DashboardPage() {
   }
 
   return (
-    <main className="page">
+    <main className="page page-wide">
       <h1>Audition Events</h1>
       <p className="muted">Browse Every Audition and Apply to the Ones That Are Open</p>
       {body}

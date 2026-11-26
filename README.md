@@ -90,7 +90,9 @@ scoring: saving a score auto approves a pending applicant when the score is at o
 ### admin ui
 
 - sign in as the seeded admin and you land on `/admin/board`.
-- the header holds the navigation, centered, with an icon left of each label. admins see Stage Board, Applicants, Overview, Events, Audit Log, Link Check and Users. applicants see Dashboard, My Applications and Profile.
+- the header has the logo on the left and the bell, theme toggle and a profile menu (circle, name, chevron) on the right. the menu holds Home, Profile and Log Out. guests see Log In and Sign Up.
+- the navigation tabs sit below the header and span the full width, scrolling sideways on narrow screens. admins see Stage Board, Applicants, Overview, Events, Audit Log, Link Check and Users. applicants see Dashboard, My Applications and Profile. guests get no tabs.
+- search bars are full width with a search button on the right. pages with filters put a Filter button on the right of the search row, which opens the filter panel. table columns holding status, buttons, numbers, scores, dates and short values are centered, text columns stay left.
 - stage board: pick an audition event, then a category of that event. every stage column has the same height and its cards scroll inside it. each category shows its stage chain with position and prev/next ids, then one column per stage. click a card for its action menu. drag a card, or focus it and press alt plus arrow up or down, to reorder. a stage can be moved earlier or later with its arrow buttons.
 - other pages: applicants table with search, filters, sorting, bulk actions and csv export, overview with quota progress and call back, events, audit log, link check, users, and a notifications bell.
 
@@ -98,8 +100,10 @@ scoring: saving a score auto approves a pending applicant when the score is at o
 
 - sign up or log in and you land on `/applications`.
 - applicants and overview pages filter by audition event, and the move dialog lists categories with their event. tables never wrap, long cells end in an ellipsis with the full value on hover.
-- profile (`/profile`): applicants edit email, full name and phone, and change their password with the current one. `GET/PUT /api/profile`, `PUT /api/profile/password`.
-- apply (`/apply?event=ID`, opened from Apply Now on that event): pick a category of that event, enter name and talent, and optionally attach one photo or video (jpeg, png, webp, mp4, webm, up to the upload limit). the form is only usable while an event is open, and you can hold one active application per category.
+- signup (`/signup`) saves full name, email, optional phone, birthdate (age is worked out from it), gender and a re-entered password. password fields have a help button and an eye button. `POST /api/auth/signup` needs all of these, `GET /api/auth/me` also returns the full name.
+- events have an optional description (up to 600 characters). the dashboard shows it under the dates in a three line box that scrolls, and every event card has the same height with its category tags stretched to the full width.
+- profile (`/profile`, any signed in user): edit email, full name, phone, birthdate and gender, and change their password with the current one. `GET/PUT /api/profile`, `PUT /api/profile/password`.
+- apply (`/apply?event=ID`, opened from Apply Now on that event): pick a category of that event, enter name, talent and why you would like to join (required, up to 500 characters), and optionally attach one photo or video (jpeg, png, webp, mp4, webm, up to the upload limit). the form is only usable while an event is open, and you can hold one active application per category.
 - my applications: status, stage, score, audition slot and rejection reason, a message thread with the judges, and withdraw. a withdrawn application frees the category for a new one.
 - the notifications bell shows status changes and messages.
 
