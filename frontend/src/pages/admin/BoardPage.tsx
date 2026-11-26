@@ -5,7 +5,7 @@ import type { Card, Stage, Status } from '../../api/types';
 import { useAsync } from '../../lib/useAsync';
 import { useCatalog } from '../../lib/useCatalog';
 import { EventCategoryFilter } from '../../ui/EventCategoryFilter';
-import { FloatField } from '../../ui/FloatField';
+import { SearchBar } from '../../ui/SearchBar';
 import { SelectField } from '../../ui/Fields';
 import { Icon } from '../../ui/Icon';
 import { ConfirmModal } from '../../ui/Modal';
@@ -46,6 +46,7 @@ export function BoardPage() {
   const toast = useToast();
   const [params, setParams] = useSearchParams();
   const catalog = useCatalog();
+  const [filters_open, setFiltersOpen] = useState(false);
 
   const requested_category = Number(params.get('category')) || 0;
   const requested_event = Number(params.get('event')) || 0;
@@ -166,7 +167,7 @@ export function BoardPage() {
         <EmptyState title="No Audition Events Yet" hint="Create an Event on the Events Page First" />
       ) : (
         <>
-          <div className="toolbar">
+          <div className="scope-row">
             <EventCategoryFilter
               events={catalog.events}
               categories={catalog.categories}
@@ -182,20 +183,29 @@ export function BoardPage() {
                 setSelected(new Set());
               }}
             />
-            <SelectField
-              label="Status"
-              value={status}
-              options={[
-                { value: '', label: 'All Statuses' },
-                { value: 'pending', label: 'Pending' },
-                { value: 'approved', label: 'Approved' },
-                { value: 'rejected', label: 'Rejected' },
-                { value: 'withdrawn', label: 'Withdrawn' },
-              ]}
-              onChange={(e) => setStatus(e.target.value as Status | '')}
-            />
-            <FloatField label="Search Name or Talent" type="search" value={q_input} onChange={(e) => setQInput(e.target.value)} />
           </div>
+          <SearchBar
+            label="Search Name or Talent"
+            value={q_input}
+            onChange={setQInput}
+            filter_count={status ? 1 : 0}
+            filters_open={filters_open}
+            onToggleFilters={() => setFiltersOpen((v) => !v)}
+            filters={
+              <SelectField
+                label="Status"
+                value={status}
+                options={[
+                  { value: '', label: 'All Statuses' },
+                  { value: 'pending', label: 'Pending' },
+                  { value: 'approved', label: 'Approved' },
+                  { value: 'rejected', label: 'Rejected' },
+                  { value: 'withdrawn', label: 'Withdrawn' },
+                ]}
+                onChange={(e) => setStatus(e.target.value as Status | '')}
+              />
+            }
+          />
 
           {board.error && !board.data ? (
             <ErrorState message={board.error} onRetry={board.reload} />

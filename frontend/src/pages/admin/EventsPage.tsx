@@ -4,6 +4,8 @@ import { admin_api } from '../../api/admin';
 import type { Category, EventItem } from '../../api/types';
 import { format_date } from '../../lib/format';
 import { useAsync } from '../../lib/useAsync';
+import { DateField } from '../../ui/DateField';
+import { TextAreaField } from '../../ui/Fields';
 import { FloatField } from '../../ui/FloatField';
 import { FormDialog } from '../../ui/FormDialog';
 import { Icon } from '../../ui/Icon';
@@ -14,6 +16,7 @@ function EventDialog({ event, onClose, onDone }: { event?: EventItem; onClose: (
   const [name, setName] = useState(event?.name ?? '');
   const [open_date, setOpen] = useState(event?.open_date ?? '');
   const [close_date, setClose] = useState(event?.close_date ?? '');
+  const [description, setDescription] = useState(event?.description ?? '');
   return (
     <FormDialog
       title={event ? `Edit ${event.name}` : 'Create Audition Event'}
@@ -22,15 +25,29 @@ function EventDialog({ event, onClose, onDone }: { event?: EventItem; onClose: (
       onSubmit={async () => {
         if (name.trim() === '') throw new Error('Event Name Is Required');
         if (open_date && close_date && close_date < open_date) throw new Error('Close Date Must Not Be Before Open Date');
-        const body = { name: name.trim(), open_date: open_date || null, close_date: close_date || null };
+        const body = {
+          name: name.trim(),
+          open_date: open_date || null,
+          close_date: close_date || null,
+          description: description.trim() === '' ? null : description.trim(),
+        };
         if (event) await admin_api.update_event(event.id, body);
         else await admin_api.create_event(body);
         onDone(event ? 'Event Saved' : 'Event Created');
       }}
     >
       <FloatField label="Event Name" value={name} maxLength={120} onChange={(e) => setName(e.target.value)} />
-      <FloatField label="Open Date" type="date" value={open_date} onChange={(e) => setOpen(e.target.value)} />
-      <FloatField label="Close Date" type="date" value={close_date} onChange={(e) => setClose(e.target.value)} />
+      <TextAreaField
+        label="Description"
+        rows={4}
+        value={description}
+        maxLength={600}
+        onChange={(e) => setDescription(e.target.value)}
+      />
+      <div className="form-grid">
+        <DateField label="Open Date" value={open_date} onChange={(e) => setOpen(e.target.value)} />
+        <DateField label="Close Date" value={close_date} onChange={(e) => setClose(e.target.value)} />
+      </div>
       <p className="muted">Applications Are Accepted Only While the Event Is Open and Today Is Inside This Window.</p>
     </FormDialog>
   );
@@ -127,10 +144,13 @@ export function EventsPage() {
                     {event.is_active === 1 ? 'Open' : 'Closed'}
                   </span>
                 </div>
-                <div className="split">
+                <div className="split period">
                   <span className="muted">{format_date(event.open_date)}</span>
                   <span className="muted">{format_date(event.close_date)}</span>
                 </div>
+                <p className="event-desc" tabIndex={0}>
+                  {event.description ?? 'No Description Yet'}
+                </p>
                 <div className="btn-row">
                   <button type="button" className="btn btn-sm" onClick={() => void toggle(event)}>
                     {event.is_active === 1 ? 'Close Event' : 'Open Event'}

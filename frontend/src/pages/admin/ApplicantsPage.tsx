@@ -5,8 +5,8 @@ import { format_datetime, format_score } from '../../lib/format';
 import { useAsync } from '../../lib/useAsync';
 import { useCatalog } from '../../lib/useCatalog';
 import { EventCategoryFilter } from '../../ui/EventCategoryFilter';
+import { SearchBar } from '../../ui/SearchBar';
 import { FlagMark, StatusBadge, TableWrap } from '../../ui/Bits';
-import { FloatField } from '../../ui/FloatField';
 import { SelectField } from '../../ui/Fields';
 import { Icon } from '../../ui/Icon';
 import { Pagination } from '../../ui/Pagination';
@@ -17,22 +17,23 @@ import { BulkRejectDialog } from './BulkDialogs';
 
 const PAGE_SIZE = 15;
 
-const COLUMNS: Array<{ key: string; label: string; sort?: string; num?: boolean }> = [
+const COLUMNS: Array<{ key: string; label: string; sort?: string; num?: boolean; c?: boolean }> = [
   { key: 'name', label: 'Name', sort: 'name' },
   { key: 'email', label: 'Email' },
   { key: 'talent', label: 'Talent' },
   { key: 'event', label: 'Event' },
   { key: 'category', label: 'Category' },
-  { key: 'stage', label: 'Stage' },
-  { key: 'status', label: 'Status', sort: 'status' },
-  { key: 'score', label: 'Score', sort: 'score', num: true },
-  { key: 'slot', label: 'Audition Slot' },
-  { key: 'created', label: 'Applied', sort: 'created_at' },
+  { key: 'stage', label: 'Stage', c: true },
+  { key: 'status', label: 'Status', sort: 'status', c: true },
+  { key: 'score', label: 'Score', sort: 'score', num: true, c: true },
+  { key: 'slot', label: 'Audition Slot', c: true },
+  { key: 'created', label: 'Applied', sort: 'created_at', c: true },
 ];
 
 export function ApplicantsPage() {
   const toast = useToast();
   const catalog = useCatalog();
+  const [filters_open, setFiltersOpen] = useState(false);
   const [event_id, setEventId] = useState('');
   const [category_id, setCategoryId] = useState('');
   const [status, setStatus] = useState<Status | ''>('');
@@ -117,43 +118,52 @@ export function ApplicantsPage() {
         </a>
       </div>
 
-      <div className="toolbar">
-        <FloatField label="Search Name, Talent or Email" type="search" value={q_input} onChange={(e) => setQInput(e.target.value)} />
-        <EventCategoryFilter
-          all
-          events={catalog.events}
-          categories={catalog.categories}
-          event_id={event_id}
-          category_id={category_id}
-          onEvent={(value) => {
-            setEventId(value);
-            setCategoryId('');
-          }}
-          onCategory={setCategoryId}
-        />
-        <SelectField
-          label="Status"
-          value={status}
-          options={[
-            { value: '', label: 'All Statuses' },
-            { value: 'pending', label: 'Pending' },
-            { value: 'approved', label: 'Approved' },
-            { value: 'rejected', label: 'Rejected' },
-            { value: 'withdrawn', label: 'Withdrawn' },
-          ]}
-          onChange={(e) => setStatus(e.target.value as Status | '')}
-        />
-        <SelectField
-          label="Flag"
-          value={flagged}
-          options={[
-            { value: '', label: 'Any' },
-            { value: 'true', label: 'Flagged Only' },
-            { value: 'false', label: 'Not Flagged' },
-          ]}
-          onChange={(e) => setFlagged(e.target.value as '' | 'true' | 'false')}
-        />
-      </div>
+      <SearchBar
+        label="Search Name, Talent or Email"
+        value={q_input}
+        onChange={setQInput}
+        filter_count={[event_id, category_id, status, flagged].filter(Boolean).length}
+        filters_open={filters_open}
+        onToggleFilters={() => setFiltersOpen((v) => !v)}
+        filters={
+          <>
+            <EventCategoryFilter
+              all
+              events={catalog.events}
+              categories={catalog.categories}
+              event_id={event_id}
+              category_id={category_id}
+              onEvent={(value) => {
+                setEventId(value);
+                setCategoryId('');
+              }}
+              onCategory={setCategoryId}
+            />
+            <SelectField
+              label="Status"
+              value={status}
+              options={[
+                { value: '', label: 'All Statuses' },
+                { value: 'pending', label: 'Pending' },
+                { value: 'approved', label: 'Approved' },
+                { value: 'rejected', label: 'Rejected' },
+                { value: 'withdrawn', label: 'Withdrawn' },
+              ]}
+              onChange={(e) => setStatus(e.target.value as Status | '')}
+            />
+            <SelectField
+              label="Flag"
+              value={flagged}
+              options={[
+                { value: '', label: 'Any' },
+                { value: 'true', label: 'Flagged Only' },
+                { value: 'false', label: 'Not Flagged' },
+              ]}
+              onChange={(e) => setFlagged(e.target.value as '' | 'true' | 'false')}
+            />
+          </>
+        }
+      />
 
       {list.error && !list.data ? (
         <ErrorState message={list.error} onRetry={list.reload} />
@@ -167,11 +177,11 @@ export function ApplicantsPage() {
             <table aria-busy={list.loading ? 'true' : undefined}>
               <thead>
                 <tr>
-                  <th>
+                  <th className="c">
                     <input type="checkbox" checked={all_selected} onChange={toggle_all} aria-label="Select All on This Page" />
                   </th>
                   {COLUMNS.map((col) => (
-                    <th key={col.key} className={col.num ? 'num' : undefined} aria-sort={col.sort && sort === col.sort ? (dir === 'asc' ? 'ascending' : 'descending') : undefined}>
+                    <th key={col.key} className={col.c || col.num ? 'c' : undefined} aria-sort={col.sort && sort === col.sort ? (dir === 'asc' ? 'ascending' : 'descending') : undefined}>
                       {col.sort ? (
                         <button type="button" className="sort-btn" onClick={() => sort_by(col.sort as string)}>
                           {col.label}
@@ -182,7 +192,7 @@ export function ApplicantsPage() {
                       )}
                     </th>
                   ))}
-                  <th>Flag</th>
+                  <th className="c">Flag</th>
                   <th className="act">
                     <span className="sr-only">Actions</span>
                   </th>
@@ -191,7 +201,7 @@ export function ApplicantsPage() {
               <tbody>
                 {rows.map((row) => (
                   <tr key={row.id}>
-                    <td>
+                    <td className="c">
                       <input
                         type="checkbox"
                         checked={selected.has(row.id)}
@@ -216,14 +226,14 @@ export function ApplicantsPage() {
                     </td>
                     <td>{row.event_name}</td>
                     <td>{row.category_name}</td>
-                    <td>{row.stage_name}</td>
-                    <td>
+                    <td className="c">{row.stage_name}</td>
+                    <td className="c">
                       <StatusBadge status={row.status} />
                     </td>
-                    <td className="num">{format_score(row.score)}</td>
-                    <td>{row.audition_slot ? format_datetime(row.audition_slot) : 'Not Set'}</td>
-                    <td>{format_datetime(row.created_at)}</td>
-                    <td>{row.is_flagged === 1 ? <FlagMark flagged /> : <span className="muted">No</span>}</td>
+                    <td className="c">{format_score(row.score)}</td>
+                    <td className="c">{row.audition_slot ? format_datetime(row.audition_slot) : 'Not Set'}</td>
+                    <td className="c">{format_datetime(row.created_at)}</td>
+                    <td className="c">{row.is_flagged === 1 ? <FlagMark flagged /> : <span className="muted">No</span>}</td>
                     <td className="act">
                       <button type="button" className="btn btn-sm btn-quiet" onClick={() => setDetailId(row.id)}>
                         Open

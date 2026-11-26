@@ -47,26 +47,26 @@ export function AuditPage() {
             <table aria-busy={log.loading ? 'true' : undefined}>
               <thead>
                 <tr>
-                  <th>When</th>
+                  <th className="c">When</th>
                   <th>Actor</th>
-                  <th>Action</th>
-                  <th className="num">Applicant</th>
-                  <th className="num">From Stage</th>
-                  <th className="num">To Stage</th>
+                  <th className="c">Action</th>
+                  <th className="c">Applicant</th>
+                  <th className="c">From Stage</th>
+                  <th className="c">To Stage</th>
                 </tr>
               </thead>
               <tbody>
                 {log.data.items.map((row) => (
                   <tr key={row.id}>
-                    <td>{format_datetime(row.created_at)}</td>
+                    <td className="c">{format_datetime(row.created_at)}</td>
                     <td>{row.actor_email ?? 'System'}</td>
-                    <td>
+                    <td className="c">
                       {action_label(row.action)}
                       {row.action.endsWith('.auto') ? <strong> (Auto)</strong> : null}
                     </td>
-                    <td className="num">{row.applicant_id ?? 'None'}</td>
-                    <td className="num">{row.from_stage_id ?? 'None'}</td>
-                    <td className="num">{row.to_stage_id ?? 'None'}</td>
+                    <td className="c">{row.applicant_id ?? 'None'}</td>
+                    <td className="c">{row.from_stage_id ?? 'None'}</td>
+                    <td className="c">{row.to_stage_id ?? 'None'}</td>
                   </tr>
                 ))}
               </tbody>

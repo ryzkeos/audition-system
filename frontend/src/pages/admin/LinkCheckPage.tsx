@@ -38,20 +38,20 @@ export function LinkCheckPage() {
             <table>
               <thead>
                 <tr>
-                  <th>List</th>
-                  <th className="num">Scope ID</th>
-                  <th className="num">Nodes</th>
-                  <th>Result</th>
+                  <th className="c">List</th>
+                  <th className="c">Scope ID</th>
+                  <th className="c">Nodes</th>
+                  <th className="c">Result</th>
                   <th>Issues</th>
                 </tr>
               </thead>
               <tbody>
                 {data.lists.map((l) => (
                   <tr key={`${l.kind}-${l.scope_id}`}>
-                    <td>{l.kind === 'stage' ? 'Stages in Category' : 'Applicants in Stage'}</td>
-                    <td className="num">{l.scope_id}</td>
-                    <td className="num">{l.node_count}</td>
-                    <td className={l.ok ? 'ok-text' : 'bad-text'}>{l.ok ? 'OK' : 'Broken'}</td>
+                    <td className="c">{l.kind === 'stage' ? 'Stages in Category' : 'Applicants in Stage'}</td>
+                    <td className="c">{l.scope_id}</td>
+                    <td className="c">{l.node_count}</td>
+                    <td className={`c ${l.ok ? 'ok-text' : 'bad-text'}`}>{l.ok ? 'OK' : 'Broken'}</td>
                     <td>
                       {l.issues.length === 0 ? (
                         <span className="muted">None</span>

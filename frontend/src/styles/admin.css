@@ -59,37 +59,37 @@
 }
 
 .main-nav {
-  grid-area: nav;
   display: flex;
-  justify-content: center;
-  gap: var(--space-1);
   min-width: 0;
   overflow-x: auto;
+  background: var(--color-surface);
+  border-bottom: var(--border-width) solid var(--color-border);
 }
 
 .main-nav a {
-  flex: 0 0 auto;
+  flex: 1 1 0;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: var(--space-2);
-  min-height: 2.25rem;
-  padding: 0 var(--space-3);
+  min-width: max-content;
+  min-height: 3rem;
+  padding: 0 var(--space-4);
+  font-size: var(--text-sm);
+  font-weight: 600;
   color: var(--color-text-muted);
   text-decoration: none;
-  border-radius: var(--radius-md);
+  border-bottom: 2px solid transparent;
+}
+
+.main-nav a:hover {
+  color: var(--color-text);
+  background: var(--color-surface-raised);
 }
 
 .main-nav a[aria-current='page'] {
-  color: var(--color-text);
-  background: var(--color-surface-raised);
-  box-shadow: inset 0 -2px 0 var(--color-accent);
-}
-
-@media (min-width: 82rem) {
-  .app-header {
-    grid-template-areas: 'brand nav actions';
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  }
+  color: var(--color-accent);
+  border-bottom-color: var(--color-accent);
 }
 
 .bell-wrap {
@@ -190,19 +190,24 @@
   border-top: var(--border-width) solid var(--color-border);
 }
 
+.modal-footer {
+  flex-wrap: wrap;
+}
+
 .modal-footer > * {
   flex: 1 1 0;
-  min-width: 0;
+  min-width: max-content;
 }
 
 .btn-row {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-2);
 }
 
 .btn-row > * {
   flex: 1 1 0;
-  min-width: 0;
+  min-width: max-content;
 }
 
 .btn-row-end {
@@ -389,8 +394,12 @@
 }
 
 .table-wrap td.act,
-.table-wrap th.act {
-  text-align: right;
+.table-wrap th.act,
+.table-wrap td.c,
+.table-wrap th.c,
+.table-wrap td.num,
+.table-wrap th.num {
+  text-align: center;
 }
 
 .table-wrap td.num,
@@ -473,7 +482,7 @@
   --board-height: clamp(28rem, 70vh, 50rem);
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: minmax(18rem, 1fr);
+  grid-auto-columns: minmax(min(20rem, 88vw), 1fr);
   gap: var(--space-4);
   height: var(--board-height);
   overflow-x: auto;
@@ -492,6 +501,7 @@
 }
 
 .stage-col {
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
   height: 100%;
   min-height: 0;
@@ -521,10 +531,12 @@
 
 .stage-head {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2);
 }
 
 .stage-title {
+  min-width: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -797,6 +809,10 @@
   align-content: start;
 }
 
+.panel .period {
+  padding-bottom: var(--space-1);
+}
+
 .split {
   display: flex;
   align-items: center;
@@ -818,4 +834,65 @@
   background: var(--color-surface-raised);
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-md);
+}
+
+.search-block {
+  display: grid;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.search-row {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-3);
+}
+
+.search-field {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.search-field input {
+  width: 100%;
+  min-height: var(--touch-target);
+  padding: 0 calc(var(--touch-target)) 0 var(--space-4);
+  font: inherit;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.search-field input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.search-field .field-btn {
+  position: absolute;
+  top: 50%;
+  right: var(--space-1);
+  transform: translateY(-50%);
+}
+
+.search-filter {
+  flex: 0 0 auto;
+}
+
+.filter-panel {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: var(--space-4);
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.scope-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
 }

@@ -29,9 +29,10 @@ export function UsersPage() {
           <table>
             <thead>
               <tr>
+                <th>Name</th>
                 <th>Email</th>
-                <th>Role</th>
-                <th>Joined</th>
+                <th className="c">Role</th>
+                <th className="c">Joined</th>
                 <th className="act">
                   <span className="sr-only">Actions</span>
                 </th>
@@ -40,9 +41,10 @@ export function UsersPage() {
             <tbody>
               {users.data.map((u) => (
                 <tr key={u.id}>
+                  <td>{u.full_name ?? 'Not Set'}</td>
                   <td>{u.email}</td>
-                  <td>{u.role === 'admin' ? 'Admin' : 'User'}</td>
-                  <td>{format_datetime(u.created_at)}</td>
+                  <td className="c">{u.role === 'admin' ? 'Admin' : 'User'}</td>
+                  <td className="c">{format_datetime(u.created_at)}</td>
                   <td className="act">
                     {u.role === 'user' ? (
                       <button type="button" className="btn btn-sm btn-quiet" onClick={() => setTarget(u)}>

@@ -57,6 +57,11 @@ export function ApplicantDetailModal({ id, onClose, onChanged }: { id: number; o
               {applicant.event_name} / {applicant.category_name} / {applicant.stage_name}
             </span>
           </div>
+          {applicant.reason ? (
+            <p className="event-desc reason" tabIndex={0}>
+              {applicant.reason}
+            </p>
+          ) : null}
           <div className="tabs" role="tablist" aria-label="Applicant Sections">
             {TABS.map((t) => (
               <button

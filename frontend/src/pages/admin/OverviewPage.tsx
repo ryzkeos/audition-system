@@ -25,11 +25,11 @@ function Stat({ label, value }: { label: string; value: number }) {
 function CountCells({ counts }: { counts: StageCounts }) {
   return (
     <>
-      <td className="num">{counts.total}</td>
-      <td className="num">{counts.pending}</td>
-      <td className="num">{counts.approved}</td>
-      <td className="num">{counts.rejected}</td>
-      <td className="num">{counts.withdrawn}</td>
+      <td className="c">{counts.total}</td>
+      <td className="c">{counts.pending}</td>
+      <td className="c">{counts.approved}</td>
+      <td className="c">{counts.rejected}</td>
+      <td className="c">{counts.withdrawn}</td>
     </>
   );
 }
@@ -130,7 +130,7 @@ export function OverviewPage() {
                     <th>Event</th>
                     <th>Category</th>
                     {COUNT_HEADS.map((h) => (
-                      <th key={h} className="num">
+                      <th key={h} className="c">
                         {COUNT_LABEL[h]}
                       </th>
                     ))}
@@ -156,10 +156,10 @@ export function OverviewPage() {
                 <thead>
                   <tr>
                     <th>Category</th>
-                    <th>Stage</th>
-                    <th>Quota Progress</th>
+                    <th className="c">Stage</th>
+                    <th className="c">Quota Progress</th>
                     {COUNT_HEADS.map((h) => (
-                      <th key={h} className="num">
+                      <th key={h} className="c">
                         {COUNT_LABEL[h]}
                       </th>
                     ))}
@@ -169,10 +169,10 @@ export function OverviewPage() {
                   {view.by_stage.map((s) => (
                     <tr key={s.stage_id}>
                       <td>{s.category_name}</td>
-                      <td>
+                      <td className="c">
                         {s.position}. {s.stage_name}
                       </td>
-                      <td style={{ minWidth: '12rem' }}>
+                      <td className="c" style={{ minWidth: '12rem' }}>
                         <QuotaBar approved={s.approved} quota={s.quota} />
                       </td>
                       <CountCells counts={s.counts} />
@@ -221,9 +221,9 @@ export function OverviewPage() {
                     <th>Name</th>
                     <th>Event</th>
                     <th>Category</th>
-                    <th>Stage</th>
-                    <th>Status</th>
-                    {tab === 'rejected' ? <th>Reason</th> : <th>Updated</th>}
+                    <th className="c">Stage</th>
+                    <th className="c">Status</th>
+                    {tab === 'rejected' ? <th>Reason</th> : <th className="c">Updated</th>}
                     {tab === 'rejected' ? (
                       <th className="act">
                         <span className="sr-only">Call Back</span>
@@ -237,8 +237,8 @@ export function OverviewPage() {
                       <td>{row.name}</td>
                       <td>{row.event_name}</td>
                       <td>{row.category_name}</td>
-                      <td>{row.stage_name}</td>
-                      <td>
+                      <td className="c">{row.stage_name}</td>
+                      <td className="c">
                         <StatusBadge status={row.status} />
                       </td>
                       {tab === 'rejected' ? (
@@ -248,7 +248,7 @@ export function OverviewPage() {
                           </span>
                         </td>
                       ) : (
-                        <td>{format_datetime(row.created_at)}</td>
+                        <td className="c">{format_datetime(row.created_at)}</td>
                       )}
                       {tab === 'rejected' ? (
                         <td className="act">

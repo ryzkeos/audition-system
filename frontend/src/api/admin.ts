@@ -30,9 +30,12 @@ function qs(params: object): string {
 
 export const admin_api = {
   events: () => api<{ events: EventItem[] }>('/admin/events').then((r) => r.events),
-  create_event: (body: { name: string; open_date: string | null; close_date: string | null }) =>
+  create_event: (body: { name: string; open_date: string | null; close_date: string | null; description: string | null }) =>
     api<{ event: EventItem }>('/admin/events', { method: 'POST', body }),
-  update_event: (id: number, body: { name?: string; open_date?: string | null; close_date?: string | null }) =>
+  update_event: (
+    id: number,
+    body: { name?: string; open_date?: string | null; close_date?: string | null; description?: string | null },
+  ) =>
     api<{ event: EventItem }>(`/admin/events/${id}`, { method: 'PATCH', body }),
   set_event_open: (id: number, open: boolean) =>
     api<{ event: EventItem }>(`/admin/events/${id}/${open ? 'open' : 'close'}`, { method: 'POST' }),
