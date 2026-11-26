@@ -1,6 +1,7 @@
-import { useMemo, useRef, useState, type FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { ApiError } from '../../api/client';
+import { useAuth } from '../../auth/AuthContext';
 import { ACCEPTED_TYPES, MAX_UPLOAD_MB, user_api } from '../../api/user';
 import { format_date } from '../../lib/format';
 import { useAsync } from '../../lib/useAsync';
@@ -19,9 +20,13 @@ interface FieldErrors {
 export function ApplyPage() {
   const toast = useToast();
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const [params] = useSearchParams();
+  const event_id = Number(params.get('event')) || 0;
   const events = useAsync(() => user_api.open_events(), []);
   const mine = useAsync(() => user_api.applications(), []);
   const [category_id, setCategoryId] = useState('');
+  const profile = useAsync(() => user_api.profile(), []);
   const [name, setName] = useState('');
   const [talent, setTalent] = useState('');
   const [file, setFile] = useState<File | null>(null);
@@ -29,6 +34,11 @@ export function ApplyPage() {
   const [form_error, setFormError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const picker = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    const full_name = profile.data?.full_name;
+    if (full_name) setName((current) => current || full_name);
+  }, [profile.data]);
 
   const active_categories = useMemo(() => {
     const ids = new Set<number>();
@@ -60,21 +70,45 @@ export function ApplyPage() {
       </main>
     );
   }
-  if (events.data.events.length === 0) {
+  if (event_id === 0) return <Navigate to="/dashboard" replace />;
+  const event = events.data.events.find((e) => e.id === event_id);
+  if (!event) {
     return (
       <main className="page">
         <h1>Apply</h1>
-        <EmptyState title="No Event Is Open" hint="Applications Are Only Accepted While an Event Is Open. Check Back Later." />
+        <EmptyState
+          title="Event Not Found"
+          hint="This Audition Event Does Not Exist or Is Not Listed Anymore"
+          action={
+            <Link to="/dashboard" className="btn">
+              Back to Events
+            </Link>
+          }
+        />
+      </main>
+    );
+  }
+  if (event.status !== 'open') {
+    return (
+      <main className="page">
+        <h1>{event.name}</h1>
+        <EmptyState
+          title={event.status === 'upcoming' ? 'This Event Is Not Open Yet' : 'Applications Are Closed'}
+          hint="Applications Are Only Accepted While the Event Is Open"
+          action={
+            <Link to="/dashboard" className="btn">
+              Back to Events
+            </Link>
+          }
+        />
       </main>
     );
   }
 
-  const options = events.data.events.flatMap((event) =>
-    event.categories.map((c) => ({
-      value: c.id,
-      label: `${event.name}: ${c.name}${active_categories.has(c.id) ? ' (Already Applied)' : ''}`,
-    })),
-  );
+  const options = event.categories.map((c) => ({
+    value: c.id,
+    label: `${c.name}${active_categories.has(c.id) ? ' (Already Applied)' : ''}`,
+  }));
 
   function pick_file(next: File | null) {
     setErrors((e) => ({ ...e, media: undefined }));
@@ -120,14 +154,17 @@ export function ApplyPage() {
     }
   }
 
-  const windows = events.data.events.filter((e) => e.close_date);
-
   return (
     <main className="page">
-      <h1>Apply</h1>
-      {windows.length > 0 ? (
-        <p className="muted">{windows.map((e) => `${e.name} closes ${format_date(e.close_date)}`).join(', ')}</p>
-      ) : null}
+      <div className="page-head">
+        <h1 className="ellipsis" title={event.name}>
+          {event.name}
+        </h1>
+        <Link to="/dashboard" className="btn btn-quiet btn-sm">
+          Back to Events
+        </Link>
+      </div>
+      {event.close_date ? <p className="muted">Closes {format_date(event.close_date)}</p> : null}
       <form className="card form" onSubmit={submit} noValidate>
         {form_error ? (
           <p className="form-error" role="alert">

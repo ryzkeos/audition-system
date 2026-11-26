@@ -26,13 +26,17 @@ function ApplicationCard({
         <Avatar name={app.name} url={app.media_url} />
         <div className="app-card-title">
           <strong>{app.name}</strong>
-          <span className="muted">
-            {app.category_name}, {app.talent}
+          <span className="muted ellipsis" title={`${app.event_name}, ${app.category_name}, ${app.talent}`}>
+            {app.event_name}, {app.category_name}, {app.talent}
           </span>
         </div>
         <StatusBadge status={app.status} />
       </div>
       <dl className="detail-grid">
+        <div>
+          <dt>Event</dt>
+          <dd>{app.event_name}</dd>
+        </div>
         <div>
           <dt>Stage</dt>
           <dd>{app.stage_name}</dd>
@@ -60,7 +64,7 @@ function ApplicationCard({
           )}
         </div>
       ) : null}
-      <div className="app-card-actions">
+      <div className="btn-row">
         <button type="button" className="btn" onClick={() => onMessages(app)}>
           Messages
         </button>
@@ -84,8 +88,8 @@ export function MyApplicationsPage() {
     <main className="page">
       <div className="page-head">
         <h1>My Applications</h1>
-        <Link to="/apply" className="btn">
-          New Application
+        <Link to="/dashboard" className="btn btn-sm">
+          Browse Events
         </Link>
       </div>
       {list.error && !list.data ? (
@@ -95,10 +99,10 @@ export function MyApplicationsPage() {
       ) : list.data.applications.length === 0 ? (
         <EmptyState
           title="No Applications Yet"
-          hint="Apply to a Category While an Event Is Open"
+          hint="Pick an Open Event to Apply To"
           action={
-            <Link to="/apply" className="btn">
-              Apply Now
+            <Link to="/dashboard" className="btn">
+              Browse Events
             </Link>
           }
         />
