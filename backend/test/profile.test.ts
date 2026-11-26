@@ -134,3 +134,19 @@ describe('event description and signup details', () => {
     assert.equal(pr.age_on('2000-06-15', new Date(2026, 5, 15)), 26);
   });
 });
+
+describe('profile picture', () => {
+  it('accepts image urls only and can be removed', () => {
+    const db = make_db();
+    const user = make_user(db, 'a@test.local');
+    const url = `/api/media/${'a'.repeat(32)}.png`;
+    assert.equal(pr.parse_avatar_input({ avatar_url: url }), url);
+    assert.equal(pr.parse_avatar_input({ avatar_url: null }), null);
+    assert.throws(() => pr.parse_avatar_input({ avatar_url: `/api/media/${'a'.repeat(32)}.mp4` }), {
+      code: 'validation_error',
+    });
+    assert.throws(() => pr.parse_avatar_input({ avatar_url: 'https://x.test/a.png' }), { code: 'validation_error' });
+    assert.equal(pr.set_avatar(db, user, url).avatar_url, url);
+    assert.equal(pr.set_avatar(db, user, null).avatar_url, null);
+  });
+});

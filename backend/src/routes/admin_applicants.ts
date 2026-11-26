@@ -75,6 +75,13 @@ export function applicant_admin_routes(db: Db): Router {
   );
 
   router.post(
+    '/applicants/:id/advance',
+    wrap((req, res) => {
+      res.json({ applicant: ap.advance(db, req.user!.id, valid_id(req.params.id)) });
+    }),
+  );
+
+  router.post(
     '/applicants/:id/flag',
     wrap((req, res) => {
       const flagged = valid_bool(body_of(req).flagged, 'flagged');

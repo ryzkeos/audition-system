@@ -36,6 +36,10 @@ export interface ApplicantRow {
 
 export interface AdminApplicant extends ApplicantRow {
   email: string;
+  avatar_url: string | null;
+  phone: string | null;
+  birthdate: string | null;
+  gender: string | null;
   category_name: string;
   event_name: string;
   stage_name: string;
@@ -69,7 +73,7 @@ const ADMIN_FROM = `FROM applicant a
   JOIN talent_category c ON c.id = a.category_id
   JOIN audition_event ev ON ev.id = c.event_id
   JOIN stage s ON s.id = a.stage_id`;
-const ADMIN_SELECT = `SELECT ${A_COLUMNS}, u.email AS email, c.name AS category_name, ev.name AS event_name, s.name AS stage_name ${ADMIN_FROM}`;
+const ADMIN_SELECT = `SELECT ${A_COLUMNS}, u.email AS email, u.avatar_url AS avatar_url, u.phone AS phone, u.birthdate AS birthdate, u.gender AS gender, c.name AS category_name, ev.name AS event_name, s.name AS stage_name ${ADMIN_FROM}`;
 
 export function load_applicant(db: Db, id: number): ApplicantRow {
   const row = db
@@ -270,44 +274,63 @@ export function call_back(db: Db, actor_id: number, id: number): AdminApplicant 
   });
 }
 
-export function set_score(
-  db: Db,
-  actor_id: number,
-  id: number,
-  score: number,
-): { applicant: AdminApplicant; auto_approved: boolean } {
+function slot_has_started(slot: string, now: Date = new Date()): boolean {
+  const latest_today = new Date(now.getTime() + 14 * 3600 * 1000).toISOString().slice(0, 10);
+  return slot.slice(0, 10) <= latest_today;
+}
+
+export function set_score(db: Db, actor_id: number, id: number, score: number): { applicant: AdminApplicant } {
   return transaction(db, () => {
     const row = load_applicant(db, id);
     block_withdrawn(row);
+    if (row.status !== 'approved') {
+      throw new AppError(409, 'not_approved', 'approve the applicant before scoring');
+    }
+    if (!row.audition_slot) {
+      throw new AppError(409, 'no_slot', 'schedule the audition before scoring');
+    }
+    if (!slot_has_started(row.audition_slot)) {
+      throw new AppError(409, 'slot_not_reached', 'scoring opens on the audition date');
+    }
     db.prepare('UPDATE applicant SET score = ? WHERE id = ?').run(score, id);
     write_audit(db, { actor_id, action: 'applicant.score', applicant_id: id, to_stage_id: row.stage_id });
+    return { applicant: admin_applicant(db, id) };
+  });
+}
 
-    let auto_approved = false;
-    if (row.status === 'pending') {
-      const stage = db
-        .prepare('SELECT quota, pass_score FROM stage WHERE id = ?')
-        .get(row.stage_id) as unknown as { quota: number; pass_score: number };
-      const approved = (
-        db
-          .prepare(
-            "SELECT COUNT(*) AS n FROM applicant WHERE stage_id = ? AND status = 'approved' AND deleted_at IS NULL",
-          )
-          .get(row.stage_id) as unknown as { n: number }
-      ).n;
-      if (score >= stage.pass_score && approved < stage.quota) {
-        assert_no_other_active(db, row, row.category_id);
-        db.prepare("UPDATE applicant SET status = 'approved', reject_reason = NULL WHERE id = ?").run(id);
-        write_audit(db, {
-          actor_id,
-          action: 'applicant.approve.auto',
-          applicant_id: id,
-          to_stage_id: row.stage_id,
-        });
-        notify(db, row.user_id, 'status', 'your application was approved');
-        auto_approved = true;
-      }
+export function advance(db: Db, actor_id: number, id: number): AdminApplicant {
+  return transaction(db, () => {
+    const row = load_applicant(db, id);
+    block_withdrawn(row);
+    if (row.status !== 'approved') {
+      throw new AppError(409, 'not_approved', 'only approved applicants can move on');
     }
-    return { applicant: admin_applicant(db, id), auto_approved };
+    const stage = db
+      .prepare('SELECT pass_score, next_id FROM stage WHERE id = ? AND deleted_at IS NULL')
+      .get(row.stage_id) as unknown as { pass_score: number; next_id: number | null } | undefined;
+    if (!stage) throw not_found('stage');
+    if (row.score === null) throw new AppError(409, 'not_scored', 'score the applicant first');
+    if (row.score < stage.pass_score) {
+      throw new AppError(409, 'below_pass_score', `the score must be at least ${stage.pass_score}`);
+    }
+    if (stage.next_id === null) throw new AppError(409, 'last_stage', 'this is the last stage');
+    const next = db
+      .prepare('SELECT id, name FROM stage WHERE id = ? AND deleted_at IS NULL')
+      .get(stage.next_id) as unknown as { id: number; name: string } | undefined;
+    if (!next) throw new AppError(409, 'last_stage', 'this is the last stage');
+    move_to_list(db, 'applicant', id, next.id, null);
+    db.prepare(
+      "UPDATE applicant SET status = 'pending', score = NULL, audition_slot = NULL, reject_reason = NULL WHERE id = ?",
+    ).run(id);
+    write_audit(db, {
+      actor_id,
+      action: 'applicant.advance',
+      applicant_id: id,
+      from_stage_id: row.stage_id,
+      to_stage_id: next.id,
+    });
+    notify(db, row.user_id, 'status', `you advanced to ${next.name}`);
+    return admin_applicant(db, id);
   });
 }
 
@@ -515,12 +538,24 @@ export function list_applicants(
   return { items, total, page: paging?.page ?? 1, page_size: paging?.page_size ?? items.length };
 }
 
+function avatar_map(db: Db, user_ids: number[]): Map<number, string | null> {
+  const map = new Map<number, string | null>();
+  if (user_ids.length === 0) return map;
+  const marks = user_ids.map(() => '?').join(', ');
+  const found = db
+    .prepare(`SELECT id, avatar_url FROM users WHERE id IN (${marks})`)
+    .all(...user_ids) as unknown as Array<{ id: number; avatar_url: string | null }>;
+  for (const u of found) map.set(u.id, u.avatar_url);
+  return map;
+}
+
 export interface StageCard {
   id: number;
   user_id: number;
   name: string;
   talent: string;
   media_url: string | null;
+  avatar_url: string | null;
   status: Status;
   reject_reason: string | null;
   score: number | null;
@@ -555,7 +590,9 @@ export function stage_applicants(
     .get(stage_id);
   if (!stage) throw not_found('stage');
   const needle = filters.q?.toLowerCase();
-  const cards = to_array(db, 'applicant', stage_id)
+  const rows = to_array(db, 'applicant', stage_id);
+  const avatars = avatar_map(db, rows.map((r) => r.user_id as number));
+  const cards = rows
     .map(
       (row): StageCard => ({
         id: row.id,
@@ -563,6 +600,7 @@ export function stage_applicants(
         name: row.name as string,
         talent: row.talent as string,
         media_url: (row.media_url as string | null) ?? null,
+        avatar_url: avatars.get(row.user_id as number) ?? null,
         status: row.status as Status,
         reject_reason: (row.reject_reason as string | null) ?? null,
         score: (row.score as number | null) ?? null,

@@ -211,44 +211,53 @@ describe('apply and withdraw', () => {
   });
 });
 
-describe('scoring and auto approval', () => {
-  it('auto approves up to the quota and writes an auto audit entry', () => {
-    const { db, admin, category } = setup([['only', 1, 80]]);
-    const a = apply_as(db, make_member(db, 'a@test.local'), category.id, 'a');
-    const b = apply_as(db, make_member(db, 'b@test.local'), category.id, 'b');
-    const first = ap.set_score(db, admin.id, a.id, 85);
-    assert.equal(first.auto_approved, true);
-    assert.equal(first.applicant.status, 'approved');
-    const second = ap.set_score(db, admin.id, b.id, 95);
-    assert.equal(second.auto_approved, false);
-    assert.equal(second.applicant.status, 'pending');
-    const actions = list_audit(db, { action: 'applicant.approve' }, { page: 1, page_size: 50, offset: 0 });
-    assert.deepEqual(
-      actions.items.map((r) => r.action),
-      ['applicant.approve.auto'],
-    );
-    assert.equal(st.board(db, category.id)[0]?.full, true);
-    ap.approve(db, admin.id, b.id);
-    assert.equal(ap.admin_applicant(db, b.id).status, 'approved');
-  });
+function ready_to_score(db: Db, admin_id: number, id: number, slot = '2020-01-01T10:00') {
+  ap.approve(db, admin_id, id);
+  ap.set_slot(db, admin_id, id, slot);
+}
 
-  it('does not approve below the pass score or at the exact boundary incorrectly', () => {
+describe('scoring and advancing', () => {
+  it('requires approval, a slot and a reached date before scoring', () => {
     const { db, admin, category } = setup([['only', 5, 80]]);
     const a = apply_as(db, make_member(db, 'a@test.local'), category.id);
-    assert.equal(ap.set_score(db, admin.id, a.id, 79).auto_approved, false);
-    assert.equal(ap.set_score(db, admin.id, a.id, 80).auto_approved, true);
+    assert.throws(() => ap.set_score(db, admin.id, a.id, 90), { code: 'not_approved' });
+    ap.approve(db, admin.id, a.id);
+    assert.throws(() => ap.set_score(db, admin.id, a.id, 90), { code: 'no_slot' });
+    ap.set_slot(db, admin.id, a.id, '2999-01-01T10:00');
+    assert.throws(() => ap.set_score(db, admin.id, a.id, 90), { code: 'slot_not_reached' });
+    ap.set_slot(db, admin.id, a.id, '2020-01-01T10:00');
+    assert.equal(ap.set_score(db, admin.id, a.id, 90).applicant.score, 90);
   });
 
-  it('does not auto approve rejected applicants and blocks scoring withdrawn ones', () => {
+  it('never approves by score alone', () => {
     const { db, admin, category } = setup([['only', 5, 10]]);
-    const user = make_member(db, 'a@test.local');
-    const a = apply_as(db, user, category.id);
+    const a = apply_as(db, make_member(db, 'a@test.local'), category.id);
     ap.reject(db, admin.id, a.id, 'no');
-    assert.equal(ap.set_score(db, admin.id, a.id, 99).auto_approved, false);
+    assert.throws(() => ap.set_score(db, admin.id, a.id, 99), { code: 'not_approved' });
     const user2 = make_member(db, 'b@test.local');
     const b = apply_as(db, user2, category.id);
     ap.withdraw(db, user2.id, b.id);
     assert.throws(() => ap.set_score(db, admin.id, b.id, 50), { code: 'withdrawn' });
+  });
+
+  it('advances to the next stage only when the score meets the pass score', () => {
+    const { db, admin, category } = setup([
+      ['first', 5, 80],
+      ['second', 5, 70],
+    ]);
+    const a = apply_as(db, make_member(db, 'a@test.local'), category.id);
+    assert.throws(() => ap.advance(db, admin.id, a.id), { code: 'not_approved' });
+    ready_to_score(db, admin.id, a.id);
+    assert.throws(() => ap.advance(db, admin.id, a.id), { code: 'not_scored' });
+    ap.set_score(db, admin.id, a.id, 79);
+    assert.throws(() => ap.advance(db, admin.id, a.id), { code: 'below_pass_score' });
+    ap.set_score(db, admin.id, a.id, 80);
+    const moved = ap.advance(db, admin.id, a.id);
+    assert.equal(moved.stage_name, 'second');
+    assert.deepEqual([moved.status, moved.score, moved.audition_slot], ['pending', null, null]);
+    ready_to_score(db, admin.id, a.id);
+    ap.set_score(db, admin.id, a.id, 95);
+    assert.throws(() => ap.advance(db, admin.id, a.id), { code: 'last_stage' });
   });
 
   it('shows the score to the user once entered', () => {
@@ -256,6 +265,7 @@ describe('scoring and auto approval', () => {
     const user = make_member(db, 'a@test.local');
     const app = apply_as(db, user, category.id);
     assert.equal(ap.user_applications(db, user.id)[0]?.score, null);
+    ready_to_score(db, admin.id, app.id);
     ap.set_score(db, admin.id, app.id, 42);
     assert.equal(ap.user_applications(db, user.id)[0]?.score, 42);
   });
@@ -410,7 +420,9 @@ describe('listing, search, sort and pagination', () => {
     const apps = names.map((n, i) =>
       apply_as(ctx.db, make_member(ctx.db, `${n}@test.local`), ctx.category.id, n === 'cara' ? '50%_cara' : n),
     );
+    ready_to_score(ctx.db, ctx.admin.id, apps[1]!.id);
     ap.set_score(ctx.db, ctx.admin.id, apps[1]!.id, 60);
+    ready_to_score(ctx.db, ctx.admin.id, apps[0]!.id);
     ap.set_score(ctx.db, ctx.admin.id, apps[0]!.id, 90);
     ap.reject(ctx.db, ctx.admin.id, apps[3]!.id, 'no');
     ap.set_flag(ctx.db, ctx.admin.id, apps[4]!.id, true);
@@ -422,7 +434,7 @@ describe('listing, search, sort and pagination', () => {
     const run = (q: Record<string, unknown>) => ap.list_applicants(db, ap.parse_list_query(q), null).items;
     assert.equal(run({ status: 'rejected' }).length, 1);
     assert.equal(run({ flagged: 'true' }).length, 1);
-    assert.equal(run({ status: 'approved' }).length, 1);
+    assert.equal(run({ status: 'approved' }).length, 2);
     assert.equal(run({}).length, 5);
   });
 
@@ -458,10 +470,10 @@ describe('listing, search, sort and pagination', () => {
   it('keeps chain positions when a stage list is filtered and paged', () => {
     const { db, stage_a } = seed_many();
     const result = ap.stage_applicants(db, stage_a, { status: 'pending' }, { page: 1, page_size: 2, offset: 0 });
-    assert.equal(result.total, 3);
+    assert.equal(result.total, 2);
     assert.deepEqual(
       result.items.map((c) => c.position),
-      [2, 3],
+      [3, 5],
     );
     assert.throws(() => ap.stage_applicants(db, 999, {}, { page: 1, page_size: 5, offset: 0 }), {
       code: 'not_found',
