@@ -6,7 +6,14 @@ import { AppError } from '../errors';
 import { ALLOWED_MIME, media_file, save_upload } from '../uploads';
 import * as ap from '../services/applicants';
 import { list_messages, send_message } from '../services/collab';
-import { change_own_password, get_profile, parse_profile_input, update_profile } from '../services/profile';
+import {
+  change_own_password,
+  get_profile,
+  parse_avatar_input,
+  parse_profile_input,
+  set_avatar,
+  update_profile,
+} from '../services/profile';
 import {
   list_notifications,
   mark_all_read,
@@ -27,6 +34,17 @@ export function user_routes(db: Db): Router {
     '/profile',
     wrap((req, res) => {
       res.json({ profile: update_profile(db, req.user!.id, parse_profile_input(body_of(req))) });
+    }),
+  );
+
+  router.put(
+    '/profile/avatar',
+    wrap((req, res) => {
+      const url = parse_avatar_input(body_of(req));
+      if (url && !existsSync(media_file(config.uploadDir, url.split('/').pop() ?? '')?.file ?? '')) {
+        throw new AppError(400, 'validation_error', 'uploaded image was not found', { field: 'avatar_url' });
+      }
+      res.json({ profile: set_avatar(db, req.user!.id, url) });
     }),
   );
 

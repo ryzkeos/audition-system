@@ -17,7 +17,7 @@ export function open_db(file: string): Db {
 
 function add_missing_columns(db: Db): void {
   const wanted: Record<string, string[]> = {
-    users: ['full_name', 'phone', 'birthdate', 'gender'],
+    users: ['full_name', 'phone', 'birthdate', 'gender', 'avatar_url'],
     audition_event: ['description'],
     applicant: ['reason'],
   };

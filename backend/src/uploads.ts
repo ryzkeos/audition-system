@@ -5,6 +5,7 @@ import path from 'node:path';
 export const ALLOWED_MIME = ['image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/webm'];
 
 export const MEDIA_URL_PATTERN = /^\/api\/media\/[a-f0-9]{32}\.(jpg|png|webp|mp4|webm)$/;
+export const AVATAR_URL_PATTERN = /^\/api\/media\/[a-f0-9]{32}\.(jpg|png|webp)$/;
 const MEDIA_NAME_PATTERN = /^[a-f0-9]{32}\.(jpg|png|webp|mp4|webm)$/;
 
 const MIME_BY_EXT: Record<string, string> = {

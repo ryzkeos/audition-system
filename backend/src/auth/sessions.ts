@@ -9,6 +9,7 @@ export interface AuthUser {
   email: string;
   role: Role;
   full_name: string | null;
+  avatar_url: string | null;
 }
 
 function hash_token(token: string): string {
@@ -30,7 +31,7 @@ export function find_session_user(db: Db, token: string): AuthUser | null {
   const id = hash_token(token);
   const row = db
     .prepare(
-      `SELECT s.expires_at AS expires_at, u.id AS id, u.email AS email, u.role AS role, u.full_name AS full_name
+      `SELECT s.expires_at AS expires_at, u.id AS id, u.email AS email, u.role AS role, u.full_name AS full_name, u.avatar_url AS avatar_url
        FROM session s JOIN users u ON u.id = s.user_id WHERE s.id = ?`,
     )
     .get(id) as unknown as (AuthUser & { expires_at: string }) | undefined;
@@ -39,7 +40,7 @@ export function find_session_user(db: Db, token: string): AuthUser | null {
     db.prepare('DELETE FROM session WHERE id = ?').run(id);
     return null;
   }
-  return { id: row.id, email: row.email, role: row.role, full_name: row.full_name };
+  return { id: row.id, email: row.email, role: row.role, full_name: row.full_name, avatar_url: row.avatar_url ?? null };
 }
 
 export function destroy_session(db: Db, token: string): void {

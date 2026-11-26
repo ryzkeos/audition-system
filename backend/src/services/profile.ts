@@ -3,6 +3,7 @@ import { hash_password, verify_password } from '../auth/password';
 import type { Role } from '../auth/sessions';
 import { transaction, type Db } from '../db';
 import { AppError, not_found } from '../errors';
+import { AVATAR_URL_PATTERN } from '../uploads';
 import { clean_text, valid_date, valid_email, valid_enum, valid_password } from '../validate';
 
 export const GENDERS = ['female', 'male', 'non_binary', 'prefer_not_to_say'] as const;
@@ -16,6 +17,7 @@ export interface Profile {
   phone: string | null;
   birthdate: string | null;
   gender: Gender | null;
+  avatar_url: string | null;
   age: number | null;
   created_at: string;
 }
@@ -92,7 +94,7 @@ const PHONE_PATTERN = /^[0-9+()\-\s]{6,30}$/;
 
 export function get_profile(db: Db, user_id: number): Profile {
   const row = db
-    .prepare('SELECT id, email, role, full_name, phone, birthdate, gender, created_at FROM users WHERE id = ?')
+    .prepare('SELECT id, email, role, full_name, phone, birthdate, gender, avatar_url, created_at FROM users WHERE id = ?')
     .get(user_id) as unknown as Omit<Profile, 'age'> | undefined;
   if (!row) throw not_found('user');
   return { ...row, age: row.birthdate ? age_on(row.birthdate) : null };
@@ -147,5 +149,23 @@ export async function change_own_password(
   transaction(db, () => {
     db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(hash, user_id);
     write_audit(db, { actor_id: user_id, action: 'profile.password' });
+  });
+}
+
+export function parse_avatar_input(body: Record<string, unknown>): string | null {
+  const value = body.avatar_url;
+  if (value === null || value === undefined || value === '') return null;
+  if (typeof value !== 'string' || !AVATAR_URL_PATTERN.test(value)) {
+    throw new AppError(400, 'validation_error', 'upload a jpeg, png or webp image', { field: 'avatar_url' });
+  }
+  return value;
+}
+
+export function set_avatar(db: Db, user_id: number, avatar_url: string | null): Profile {
+  return transaction(db, () => {
+    get_profile(db, user_id);
+    db.prepare('UPDATE users SET avatar_url = ? WHERE id = ?').run(avatar_url, user_id);
+    write_audit(db, { actor_id: user_id, action: avatar_url ? 'profile.avatar' : 'profile.avatar.remove' });
+    return get_profile(db, user_id);
   });
 }
