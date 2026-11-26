@@ -30,7 +30,17 @@ export function FlagMark({ flagged }: { flagged: boolean }) {
 
 export function TableWrap({ children, label }: { children: ReactNode; label: string }) {
   return (
-    <div className="table-wrap" role="region" aria-label={label} tabIndex={0}>
+    <div
+      className="table-wrap"
+      role="region"
+      aria-label={label}
+      tabIndex={0}
+      onMouseOver={(e) => {
+        const cell = (e.target as HTMLElement).closest('td');
+        if (!cell || cell.title) return;
+        if (cell.scrollWidth > cell.clientWidth) cell.title = cell.textContent ?? '';
+      }}
+    >
       {children}
     </div>
   );

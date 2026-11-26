@@ -12,27 +12,29 @@ export function Pagination({ page, page_size, total, onPage }: PaginationProps) 
   if (total <= page_size) return null;
   return (
     <nav className="pagination" aria-label="Pagination">
-      <button
-        type="button"
-        className="btn btn-quiet btn-icon"
-        aria-label="Previous Page"
-        disabled={page <= 1}
-        onClick={() => onPage(page - 1)}
-      >
-        <Icon name="chevron-left" />
-      </button>
-      <span className="muted">
+      <span className="muted ellipsis">
         Page {page} of {pages} ({total} Total)
       </span>
-      <button
-        type="button"
-        className="btn btn-quiet btn-icon"
-        aria-label="Next Page"
-        disabled={page >= pages}
-        onClick={() => onPage(page + 1)}
-      >
-        <Icon name="chevron-right" />
-      </button>
+      <div className="pagination-nav">
+        <button
+          type="button"
+          className="btn btn-quiet btn-icon btn-sm"
+          aria-label="Previous Page"
+          disabled={page <= 1}
+          onClick={() => onPage(page - 1)}
+        >
+          <Icon name="chevron-left" />
+        </button>
+        <button
+          type="button"
+          className="btn btn-quiet btn-icon btn-sm"
+          aria-label="Next Page"
+          disabled={page >= pages}
+          onClick={() => onPage(page + 1)}
+        >
+          <Icon name="chevron-right" />
+        </button>
+      </div>
     </nav>
   );
 }

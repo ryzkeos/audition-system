@@ -73,6 +73,7 @@ export interface AdminApplicant {
   created_at: string;
   email: string;
   category_name: string;
+  event_name: string;
   stage_name: string;
 }
 
@@ -174,6 +175,7 @@ export interface NotificationItem {
 }
 
 export interface ApplicantQuery {
+  event_id?: number;
   category_id?: number;
   stage_id?: number;
   status?: Status | '';
@@ -189,6 +191,7 @@ export interface UserApplication {
   id: number;
   category_id: number;
   category_name: string;
+  event_name: string;
   stage_id: number;
   stage_name: string;
   name: string;
@@ -201,10 +204,22 @@ export interface UserApplication {
   created_at: string;
 }
 
+export type EventStatus = 'open' | 'upcoming' | 'ended';
+
 export interface OpenEvent {
   id: number;
   name: string;
   open_date: string | null;
   close_date: string | null;
+  status: EventStatus;
   categories: Category[];
+}
+
+export interface Profile {
+  id: number;
+  email: string;
+  role: 'admin' | 'user';
+  full_name: string | null;
+  phone: string | null;
+  created_at: string;
 }

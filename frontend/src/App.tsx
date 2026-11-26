@@ -17,7 +17,9 @@ import { UsersPage } from './pages/admin/UsersPage';
 import { ApplyPage } from './pages/user/ApplyPage';
 import { DashboardPage } from './pages/user/DashboardPage';
 import { MyApplicationsPage } from './pages/user/MyApplicationsPage';
+import { ProfilePage } from './pages/user/ProfilePage';
 import { UserLayout } from './pages/user/UserLayout';
+import { MainNav } from './ui/MainNav';
 import { NotificationsBell } from './ui/NotificationsBell';
 import { ThemeProvider, ThemeToggle } from './ui/ThemeProvider';
 import { ToastProvider, useToast } from './ui/ToastProvider';
@@ -40,6 +42,7 @@ function Shell({ children }: { children: ReactNode }) {
         <Link to="/" className="app-brand">
           Audisys Talent
         </Link>
+        <MainNav />
         <div className="app-actions">
           {user ? <NotificationsBell /> : null}
           <ThemeToggle />
@@ -164,6 +167,7 @@ function Routed() {
         >
           <Route path="/applications" element={<MyApplicationsPage />} />
           <Route path="/apply" element={<ApplyPage />} />
+          <Route path="/profile" element={<ProfilePage />} />
         </Route>
         <Route path="/forgot-password" element={reset_enabled ? <ForgotPasswordPage /> : <NotFound />} />
         <Route path="*" element={<NotFound />} />

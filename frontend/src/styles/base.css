@@ -53,22 +53,27 @@ video {
 }
 
 .app-header {
-  display: flex;
+  display: grid;
+  grid-template-areas: 'brand actions' 'nav nav';
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
+  gap: var(--space-2) var(--space-3);
   padding: var(--space-3) var(--space-4);
   border-bottom: var(--border-width) solid var(--color-border);
   background: var(--color-surface);
 }
 
 .app-brand {
+  grid-area: brand;
+  justify-self: start;
   font-weight: 700;
   text-decoration: none;
   color: var(--color-text);
 }
 
 .app-actions {
+  grid-area: actions;
+  justify-self: end;
   display: flex;
   align-items: center;
   gap: var(--space-2);

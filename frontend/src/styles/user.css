@@ -77,7 +77,7 @@ a.btn {
   padding: 0;
   list-style: none;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
-  align-items: start;
+  align-items: stretch;
 }
 
 .event-card {
@@ -116,4 +116,25 @@ a.btn {
   border: var(--border-width) solid var(--color-border);
   border-radius: 999px;
   background: var(--color-surface-raised);
+}
+
+.event-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.event-card > .btn:last-child {
+  margin-top: auto;
+}
+
+.btn[data-disabled='true'] {
+  pointer-events: none;
+  opacity: 0.6;
+}
+
+.profile-grid {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  align-items: stretch;
 }

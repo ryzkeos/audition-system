@@ -1,6 +1,6 @@
 import { title_case } from '../lib/format';
 import { api, ApiError } from './client';
-import type { Message, OpenEvent, UserApplication } from './types';
+import type { Message, OpenEvent, Profile, UserApplication } from './types';
 
 export const MAX_UPLOAD_MB = 10;
 export const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/webm'];
@@ -32,6 +32,11 @@ async function upload(file: File): Promise<string> {
 
 export const user_api = {
   open_events: () => api<{ events: OpenEvent[] }>('/events/open'),
+  profile: () => api<{ profile: Profile }>('/profile').then((r) => r.profile),
+  save_profile: (input: { email: string; full_name: string | null; phone: string | null }) =>
+    api<{ profile: Profile }>('/profile', { method: 'PUT', body: input }).then((r) => r.profile),
+  change_password: (current_password: string, new_password: string) =>
+    api<{ ok: boolean }>('/profile/password', { method: 'PUT', body: { current_password, new_password } }),
   applications: () => api<{ applications: UserApplication[] }>('/applications'),
   apply: (input: { category_id: number; name: string; talent: string; media_url: string | null }) =>
     api<{ application: UserApplication }>('/applications', { method: 'POST', body: input }),

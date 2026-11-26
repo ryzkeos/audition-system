@@ -16,7 +16,16 @@ export type IconName =
   | 'up'
   | 'down'
   | 'edit'
-  | 'trash';
+  | 'trash'
+  | 'home'
+  | 'file'
+  | 'user'
+  | 'calendar'
+  | 'chart'
+  | 'list'
+  | 'link'
+  | 'board'
+  | 'users';
 
 const PATHS: Record<IconName, string> = {
   'chevron-down': 'M6 9l6 6 6-6',
@@ -37,6 +46,15 @@ const PATHS: Record<IconName, string> = {
   down: 'M12 5v14M6 13l6 6 6-6',
   edit: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',
   trash: 'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13',
+  home: 'M4 11l8-7 8 7M6 10v10h12V10M10 20v-6h4v6',
+  file: 'M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5',
+  user: 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM5 21a7 7 0 0 1 14 0',
+  calendar: 'M5 6h14v14H5zM5 10h14M9 3v4M15 3v4',
+  chart: 'M5 20V10M12 20V4M19 20v-7',
+  list: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',
+  link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
+  board: 'M4 5h5v14H4zM10 5h5v9h-5zM16 5h4v12h-4z',
+  users: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM3 20a6 6 0 0 1 12 0M16 4.5a3.5 3.5 0 0 1 0 6.5M18 14a6 6 0 0 1 3 6',
 };
 
 export function Icon({ name, size = 18 }: { name: IconName; size?: number }) {
