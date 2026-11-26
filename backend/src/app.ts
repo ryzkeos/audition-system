@@ -2,7 +2,7 @@ import express, { type ErrorRequestHandler } from 'express';
 import { config } from './config';
 import type { Db } from './db';
 import { AppError, error_body } from './errors';
-import { attach_user, origin_check, require_auth } from './auth/middleware';
+import { attach_user, cors, origin_check, require_auth } from './auth/middleware';
 import { admin_routes } from './routes/admin';
 import { auth_routes } from './routes/auth';
 import { password_reset_insecure_stub } from './routes/password_reset_insecure_stub';
@@ -40,6 +40,7 @@ export function create_app(db: Db): express.Express {
     res.setHeader('Referrer-Policy', 'same-origin');
     next();
   });
+  app.use(cors);
   app.use(express.json({ limit: '100kb' }));
   app.use(origin_check);
   app.use(attach_user(db));

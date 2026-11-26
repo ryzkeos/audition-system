@@ -18,6 +18,7 @@ export const config = {
     .split(',')
     .map((origin) => origin.trim())
     .filter((origin) => origin !== ''),
+  allowLanOrigins: process.env.ALLOW_LAN_ORIGINS !== 'false',
   dbPath: path.resolve(process.env.DB_PATH ?? './data/audition.db'),
   uploadDir: path.resolve(process.env.UPLOAD_DIR ?? './uploads'),
   maxUploadMb: num(process.env.MAX_UPLOAD_MB, 10),

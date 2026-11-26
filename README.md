@@ -38,7 +38,7 @@ npm install
 npm run dev
 ```
 
-open http://localhost:6003. the frontend runs on port 6003 and the backend on port 4003, both hosted on 0.0.0.0 so other devices on the network can reach them at `http://<your ip>:6003`. vite proxies `/api` to the backend on 127.0.0.1, using the `PORT` from `backend/.env` when it exists, and answers with a clear error if the backend is not running. the origin check allows the origins in `FRONTEND_ORIGIN` (comma separated) and any request whose origin matches the host it was sent to.
+open http://localhost:6003. the frontend runs on port 6003 and the backend on port 4003, both hosted on 0.0.0.0 so other devices on the network can reach them at `http://<your ip>:6003`. vite proxies `/api` to the backend on 127.0.0.1, using the `PORT` from `backend/.env` when it exists, and answers with a clear error if the backend is not running. the backend answers cors preflights and sends credentials headers for the origins in `FRONTEND_ORIGIN` (comma separated), any origin matching the host it was sent to, and, while `ALLOW_LAN_ORIGINS` is not `false`, private network origins (localhost, 10.x, 172.16-31.x, 192.168.x, `*.local`), so a frontend on another device can read the backend directly. set `ALLOW_LAN_ORIGINS=false` in production. the browser tab shows the logo from `frontend/public/favicon.svg`.
 
 ## usage
 

@@ -182,3 +182,18 @@ describe('seed', () => {
     assert.equal((db.prepare('SELECT COUNT(*) AS n FROM audition_event').get() as { n: number }).n, 1);
   });
 });
+
+describe('cors origins', () => {
+  it('allows listed, same host and private network origins only', async () => {
+    const { origin_allowed } = await import('../src/auth/middleware');
+    assert.equal(origin_allowed('http://localhost:6003', undefined), true);
+    assert.equal(origin_allowed('http://192.168.1.20:6003', '10.0.0.5:4003'), true);
+    assert.equal(origin_allowed('http://10.0.0.7:6003', undefined), true);
+    assert.equal(origin_allowed('http://172.20.1.2:6003', undefined), true);
+    assert.equal(origin_allowed('http://my-pc.local:6003', undefined), true);
+    assert.equal(origin_allowed('http://203.0.113.9:6003', 'example.com:4003'), false);
+    assert.equal(origin_allowed('http://evil.example.com', 'example.org'), false);
+    assert.equal(origin_allowed('http://evil.example.com', 'evil.example.com'), true);
+    assert.equal(origin_allowed('not a url', undefined), false);
+  });
+});
