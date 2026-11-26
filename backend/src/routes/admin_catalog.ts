@@ -6,6 +6,12 @@ import * as st from '../services/stages';
 import { clean_text, valid_date, valid_id, valid_int } from '../validate';
 import { body_of, wrap } from './wrap';
 
+function optional_description(value: unknown): string | null | undefined {
+  if (value === undefined) return undefined;
+  if (value === null || (typeof value === 'string' && value.trim() === '')) return null;
+  return clean_text(value, 'description', { max: 600 });
+}
+
 function optional_date(value: unknown, field: string): string | null | undefined {
   if (value === undefined) return undefined;
   if (value === null || value === '') return null;
@@ -27,6 +33,7 @@ export function catalog_routes(db: Db): Router {
         name: clean_text(body.name, 'name', { max: 120 }),
         open_date: optional_date(body.open_date, 'open_date') ?? null,
         close_date: optional_date(body.close_date, 'close_date') ?? null,
+        description: optional_description(body.description) ?? null,
       });
       res.status(201).json({ event });
     }),
@@ -42,6 +49,8 @@ export function catalog_routes(db: Db): Router {
       const close_date = optional_date(body.close_date, 'close_date');
       if (open_date !== undefined) patch.open_date = open_date;
       if (close_date !== undefined) patch.close_date = close_date;
+      const description = optional_description(body.description);
+      if (description !== undefined) patch.description = description;
       res.json({ event: ev.update_event(db, req.user!.id, valid_id(req.params.id), patch) });
     }),
   );

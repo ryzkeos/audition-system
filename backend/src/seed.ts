@@ -44,8 +44,8 @@ export async function run_seed(db: Db, options: SeedOptions): Promise<{ admin_cr
 function seed_demo(db: Db): void {
   const event = db
     .prepare(
-      `INSERT INTO audition_event (name, open_date, close_date, is_active)
-       VALUES ('demo audition', date('now'), date('now', '+30 days'), 1)`,
+      `INSERT INTO audition_event (name, open_date, close_date, description, is_active)
+       VALUES ('demo audition', date('now'), date('now', '+30 days'), 'A sample audition for trying out the system.', 1)`,
     )
     .run();
   const event_id = Number(event.lastInsertRowid);

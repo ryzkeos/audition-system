@@ -80,3 +80,57 @@ describe('applicant event filter', () => {
     assert.deepEqual([hit.total, miss.total, hit.items[0]?.event_name], [1, 0, 'event']);
   });
 });
+
+describe('event description and signup details', () => {
+  it('stores and clears an event description', () => {
+    const db = make_db();
+    const admin = make_user(db, 'admin@test.local');
+    const e = ev.create_event(db, admin, { name: 'x', open_date: null, close_date: null, description: 'hello' });
+    assert.equal(e.description, 'hello');
+    assert.equal(ev.update_event(db, admin, e.id, { description: null }).description, null);
+    assert.equal(ev.update_event(db, admin, e.id, { name: 'y' }).description, null);
+  });
+
+  it('requires every signup detail and matching passwords', () => {
+    const base = {
+      email: 'a@test.local',
+      password: 'password123',
+      confirm_password: 'password123',
+      full_name: 'Ana Reyes',
+      birthdate: '2000-05-20',
+      gender: 'female',
+    };
+    const ok = pr.parse_signup_input(base);
+    assert.equal(ok.details.full_name, 'Ana Reyes');
+    assert.equal(ok.details.phone, null);
+    for (const [key, value] of [
+      ['confirm_password', 'different1'],
+      ['full_name', ''],
+      ['birthdate', '2999-01-01'],
+      ['birthdate', 'nope'],
+      ['gender', 'robot'],
+    ]) {
+      assert.throws(() => pr.parse_signup_input({ ...base, [key]: value }), { code: 'validation_error', details: { field: key } });
+    }
+  });
+
+  it('saves signup details and reports an age', async () => {
+    const db = make_db();
+    const { signup } = await import('../src/auth/service');
+    const user = await signup(db, 'a@test.local', 'password123', {
+      full_name: 'Ana Reyes',
+      phone: null,
+      birthdate: '2000-05-20',
+      gender: 'female',
+    });
+    const profile = pr.get_profile(db, user.id);
+    assert.equal(profile.gender, 'female');
+    assert.equal(profile.birthdate, '2000-05-20');
+    assert.equal(profile.age, pr.age_on('2000-05-20'));
+  });
+
+  it('counts the age before and after the birthday', () => {
+    assert.equal(pr.age_on('2000-06-15', new Date(2026, 5, 14)), 25);
+    assert.equal(pr.age_on('2000-06-15', new Date(2026, 5, 15)), 26);
+  });
+});

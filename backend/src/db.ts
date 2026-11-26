@@ -16,9 +16,16 @@ export function open_db(file: string): Db {
 }
 
 function add_missing_columns(db: Db): void {
-  const columns = db.prepare('PRAGMA table_info(users)').all() as unknown as Array<{ name: string }>;
-  for (const column of ['full_name', 'phone']) {
-    if (!columns.some((c) => c.name === column)) db.exec(`ALTER TABLE users ADD COLUMN ${column} TEXT`);
+  const wanted: Record<string, string[]> = {
+    users: ['full_name', 'phone', 'birthdate', 'gender'],
+    audition_event: ['description'],
+    applicant: ['reason'],
+  };
+  for (const [table, names] of Object.entries(wanted)) {
+    const columns = db.prepare(`PRAGMA table_info(${table})`).all() as unknown as Array<{ name: string }>;
+    for (const column of names) {
+      if (!columns.some((c) => c.name === column)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} TEXT`);
+    }
   }
 }
 

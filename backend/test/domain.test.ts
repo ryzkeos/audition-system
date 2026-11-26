@@ -195,16 +195,19 @@ describe('apply and withdraw', () => {
       code: 'validation_error',
     });
     assert.throws(
-      () => ap.parse_apply_input({ category_id: 1, name: 'a', talent: 'b', media_url: 'http://evil.test/x.png' }),
+      () => ap.parse_apply_input({ category_id: 1, name: 'a', talent: 'b', reason: 'c', media_url: 'http://evil.test/x.png' }),
       { code: 'validation_error' },
     );
     const ok = ap.parse_apply_input({
       category_id: 1,
       name: 'a',
       talent: 'b',
+      reason: 'because',
       media_url: `/api/media/${'a'.repeat(32)}.png`,
     });
     assert.equal(ok.media_url, `/api/media/${'a'.repeat(32)}.png`);
+    assert.equal(ok.reason, 'because');
+    assert.throws(() => ap.parse_apply_input({ category_id: 1, name: 'a', talent: 'b' }), { code: 'validation_error' });
   });
 });
 

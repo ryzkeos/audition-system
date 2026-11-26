@@ -25,6 +25,7 @@ export interface ApplicantRow {
   name: string;
   talent: string;
   media_url: string | null;
+  reason: string | null;
   status: Status;
   reject_reason: string | null;
   is_flagged: number;
@@ -50,6 +51,7 @@ export interface UserApplication {
   name: string;
   talent: string;
   media_url: string | null;
+  reason: string | null;
   status: Status;
   reject_reason: string | null;
   score: number | null;
@@ -58,7 +60,7 @@ export interface UserApplication {
 }
 
 const COLUMNS =
-  'id, user_id, category_id, stage_id, name, talent, media_url, status, reject_reason, is_flagged, score, audition_slot, created_at';
+  'id, user_id, category_id, stage_id, name, talent, media_url, reason, status, reject_reason, is_flagged, score, audition_slot, created_at';
 const A_COLUMNS = COLUMNS.split(', ')
   .map((c) => `a.${c}`)
   .join(', ');
@@ -89,7 +91,7 @@ function user_view(db: Db, id: number): UserApplication {
   const row = db
     .prepare(
       `SELECT a.id, a.category_id, c.name AS category_name, ev.name AS event_name, a.stage_id, s.name AS stage_name,
-              a.name, a.talent, a.media_url, a.status, a.reject_reason, a.score,
+              a.name, a.talent, a.media_url, a.reason, a.status, a.reject_reason, a.score,
               a.audition_slot, a.created_at
        FROM applicant a
        JOIN talent_category c ON c.id = a.category_id
@@ -123,6 +125,7 @@ export interface ApplyInput {
   category_id: number;
   name: string;
   talent: string;
+  reason: string;
   media_url: string | null;
 }
 
@@ -140,6 +143,7 @@ export function parse_apply_input(body: Record<string, unknown>): ApplyInput {
     category_id: valid_id(body.category_id, 'category_id'),
     name: clean_text(body.name, 'name', { max: 100 }),
     talent: clean_text(body.talent, 'talent', { max: 100 }),
+    reason: clean_text(body.reason, 'reason', { max: 500 }),
     media_url,
   };
 }
@@ -179,10 +183,10 @@ export function apply(
     }
     const result = db
       .prepare(
-        `INSERT INTO applicant (user_id, category_id, stage_id, name, talent, media_url)
-         VALUES (?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO applicant (user_id, category_id, stage_id, name, talent, media_url, reason)
+         VALUES (?, ?, ?, ?, ?, ?, ?)`,
       )
-      .run(user_id, input.category_id, first_stage.id, input.name, input.talent, input.media_url);
+      .run(user_id, input.category_id, first_stage.id, input.name, input.talent, input.media_url, input.reason ?? null);
     const id = Number(result.lastInsertRowid);
     insert_tail(db, 'applicant', first_stage.id, id);
     write_audit(db, { actor_id: user_id, action: 'applicant.apply', applicant_id: id, to_stage_id: first_stage.id });
@@ -209,7 +213,7 @@ export function user_applications(db: Db, user_id: number): UserApplication[] {
   return db
     .prepare(
       `SELECT a.id, a.category_id, c.name AS category_name, ev.name AS event_name, a.stage_id, s.name AS stage_name,
-              a.name, a.talent, a.media_url, a.status, a.reject_reason, a.score,
+              a.name, a.talent, a.media_url, a.reason, a.status, a.reject_reason, a.score,
               a.audition_slot, a.created_at
        FROM applicant a
        JOIN talent_category c ON c.id = a.category_id

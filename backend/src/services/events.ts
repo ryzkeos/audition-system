@@ -7,6 +7,7 @@ export interface EventRow {
   name: string;
   open_date: string | null;
   close_date: string | null;
+  description: string | null;
   is_active: number;
 }
 
@@ -20,6 +21,7 @@ export interface EventInput {
   name: string;
   open_date: string | null;
   close_date: string | null;
+  description: string | null;
 }
 
 function today(now: Date): string {
@@ -60,7 +62,7 @@ function check_dates(open_date: string | null, close_date: string | null): void 
 
 export function get_event(db: Db, id: number): EventRow {
   const row = db
-    .prepare('SELECT id, name, open_date, close_date, is_active FROM audition_event WHERE id = ?')
+    .prepare('SELECT id, name, open_date, close_date, description, is_active FROM audition_event WHERE id = ?')
     .get(id) as unknown as EventRow | undefined;
   if (!row) throw not_found('event');
   return row;
@@ -68,7 +70,7 @@ export function get_event(db: Db, id: number): EventRow {
 
 export function list_events(db: Db): EventRow[] {
   return db
-    .prepare('SELECT id, name, open_date, close_date, is_active FROM audition_event ORDER BY id DESC')
+    .prepare('SELECT id, name, open_date, close_date, description, is_active FROM audition_event ORDER BY id DESC')
     .all() as unknown as EventRow[];
 }
 
@@ -76,8 +78,10 @@ export function create_event(db: Db, actor_id: number, input: EventInput): Event
   check_dates(input.open_date, input.close_date);
   return transaction(db, () => {
     const result = db
-      .prepare('INSERT INTO audition_event (name, open_date, close_date, is_active) VALUES (?, ?, ?, 0)')
-      .run(input.name, input.open_date, input.close_date);
+      .prepare(
+        'INSERT INTO audition_event (name, open_date, close_date, description, is_active) VALUES (?, ?, ?, ?, 0)',
+      )
+      .run(input.name, input.open_date, input.close_date, input.description ?? null);
     write_audit(db, { actor_id, action: 'event.create' });
     return get_event(db, Number(result.lastInsertRowid));
   });
@@ -95,14 +99,12 @@ export function update_event(
       name: patch.name ?? current.name,
       open_date: patch.open_date === undefined ? current.open_date : patch.open_date,
       close_date: patch.close_date === undefined ? current.close_date : patch.close_date,
+      description: patch.description === undefined ? current.description : patch.description,
     };
     check_dates(next.open_date, next.close_date);
-    db.prepare('UPDATE audition_event SET name = ?, open_date = ?, close_date = ? WHERE id = ?').run(
-      next.name,
-      next.open_date,
-      next.close_date,
-      id,
-    );
+    db.prepare(
+      'UPDATE audition_event SET name = ?, open_date = ?, close_date = ?, description = ? WHERE id = ?',
+    ).run(next.name, next.open_date, next.close_date, next.description, id);
     write_audit(db, { actor_id, action: 'event.update' });
     return get_event(db, id);
   });

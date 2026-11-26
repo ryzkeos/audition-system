@@ -10,7 +10,8 @@ import { require_auth } from '../auth/middleware';
 import { login, record_logout, signup } from '../auth/service';
 import { create_session, destroy_session } from '../auth/sessions';
 import { AppError } from '../errors';
-import { valid_email, valid_password } from '../validate';
+import { parse_signup_input } from '../services/profile';
+import { valid_email } from '../validate';
 import { body_of, wrap } from './wrap';
 
 function start_session(db: Db, res: Response, user_id: number): void {
@@ -30,10 +31,8 @@ export function auth_routes(db: Db): Router {
   router.post(
     '/signup',
     wrap(async (req, res) => {
-      const body = body_of(req);
-      const email = valid_email(body.email);
-      const password = valid_password(body.password);
-      const user = await signup(db, email, password);
+      const { email, password, details } = parse_signup_input(body_of(req));
+      const user = await signup(db, email, password, details);
       start_session(db, res, user.id);
       res.status(201).json({ user });
     }),

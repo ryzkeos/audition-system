@@ -2,6 +2,7 @@ import { write_audit } from '../audit';
 import { transaction, type Db } from '../db';
 import { AppError, not_found } from '../errors';
 import { hash_password, verify_password } from './password';
+import type { SignupDetails } from '../services/profile';
 import type { AuthUser, Role } from './sessions';
 
 interface UserRow {
@@ -13,14 +14,28 @@ interface UserRow {
 
 const DUMMY_HASH_PROMISE = hash_password('not-a-real-password');
 
-export async function signup(db: Db, email: string, password: string): Promise<AuthUser> {
+export async function signup(
+  db: Db,
+  email: string,
+  password: string,
+  details?: SignupDetails,
+): Promise<AuthUser> {
   const hash = await hash_password(password);
   return transaction(db, () => {
     const existing = db.prepare('SELECT id FROM users WHERE email = ?').get(email);
     if (existing) throw new AppError(409, 'email_taken', 'an account with this email already exists');
     const result = db
-      .prepare("INSERT INTO users (email, password_hash, role) VALUES (?, ?, 'user')")
-      .run(email, hash);
+      .prepare(
+        "INSERT INTO users (email, password_hash, role, full_name, phone, birthdate, gender) VALUES (?, ?, 'user', ?, ?, ?, ?)",
+      )
+      .run(
+        email,
+        hash,
+        details?.full_name ?? null,
+        details?.phone ?? null,
+        details?.birthdate ?? null,
+        details?.gender ?? null,
+      );
     const id = Number(result.lastInsertRowid);
     write_audit(db, { actor_id: id, action: 'user.signup' });
     return { id, email, role: 'user' as Role };

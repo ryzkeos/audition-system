@@ -6,6 +6,8 @@ CREATE TABLE IF NOT EXISTS users (
   role TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('admin', 'user')),
   full_name TEXT,
   phone TEXT,
+  birthdate TEXT,
+  gender TEXT,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
 
@@ -22,6 +24,7 @@ CREATE TABLE IF NOT EXISTS audition_event (
   name TEXT NOT NULL,
   open_date TEXT,
   close_date TEXT,
+  description TEXT,
   is_active INTEGER NOT NULL DEFAULT 0 CHECK (is_active IN (0, 1))
 );
 
@@ -52,6 +55,7 @@ CREATE TABLE IF NOT EXISTS applicant (
   name TEXT NOT NULL,
   talent TEXT NOT NULL,
   media_url TEXT,
+  reason TEXT,
   status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected', 'withdrawn')),
   reject_reason TEXT,
   is_flagged INTEGER NOT NULL DEFAULT 0 CHECK (is_flagged IN (0, 1)),
