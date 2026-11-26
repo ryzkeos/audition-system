@@ -5,6 +5,17 @@ export interface User {
   id: number;
   email: string;
   role: 'admin' | 'user';
+  full_name: string | null;
+}
+
+export interface SignupInput {
+  email: string;
+  password: string;
+  confirm_password: string;
+  full_name: string;
+  phone: string;
+  birthdate: string;
+  gender: string;
 }
 
 type Status = 'loading' | 'ready' | 'error';
@@ -15,7 +26,7 @@ interface AuthApi {
   error: string | null;
   retry: () => void;
   login: (email: string, password: string) => Promise<void>;
-  signup: (email: string, password: string) => Promise<void>;
+  signup: (input: SignupInput) => Promise<void>;
   logout: () => Promise<void>;
   update_user: (user: User) => void;
 }
@@ -48,8 +59,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(data.user);
   }, []);
 
-  const signup = useCallback(async (email: string, password: string) => {
-    const data = await api<{ user: User }>('/auth/signup', { method: 'POST', body: { email, password } });
+  const signup = useCallback(async (input: SignupInput) => {
+    const data = await api<{ user: User }>('/auth/signup', {
+      method: 'POST',
+      body: { ...input, phone: input.phone.trim() === '' ? null : input.phone },
+    });
     setUser(data.user);
   }, []);
 

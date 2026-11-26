@@ -3,7 +3,11 @@ import { ApiError } from '../../api/client';
 import { user_api } from '../../api/user';
 import { useAuth } from '../../auth/AuthContext';
 import { useAsync } from '../../lib/useAsync';
+import { age_from, GENDER_OPTIONS } from '../../lib/age';
+import { DateField } from '../../ui/DateField';
+import { SelectField } from '../../ui/Fields';
 import { FloatField } from '../../ui/FloatField';
+import { PasswordField } from '../../ui/PasswordField';
 import { ErrorState, SkeletonBlock } from '../../ui/States';
 import { useToast } from '../../ui/ToastProvider';
 
@@ -21,6 +25,8 @@ export function ProfilePage() {
   const [email, setEmail] = useState('');
   const [full_name, setFullName] = useState('');
   const [phone, setPhone] = useState('');
+  const [birthdate, setBirthdate] = useState('');
+  const [gender, setGender] = useState('');
   const [errors, setErrors] = useState<Errors>({});
   const [busy, setBusy] = useState(false);
   const [current, setCurrent] = useState('');
@@ -34,6 +40,8 @@ export function ProfilePage() {
     setEmail(profile.data.email);
     setFullName(profile.data.full_name ?? '');
     setPhone(profile.data.phone ?? '');
+    setBirthdate(profile.data.birthdate ?? '');
+    setGender(profile.data.gender ?? '');
   }, [profile.data]);
 
   async function save(event: FormEvent) {
@@ -41,6 +49,7 @@ export function ProfilePage() {
     if (busy) return;
     const found: Errors = {};
     if (email.trim() === '') found.email = 'Enter Your Email';
+    if (birthdate !== '' && age_from(birthdate) === null) found.birthdate = 'Enter a Valid Birthdate';
     setErrors(found);
     if (Object.keys(found).length > 0) return;
     setBusy(true);
@@ -49,8 +58,10 @@ export function ProfilePage() {
         email: email.trim(),
         full_name: full_name.trim() === '' ? null : full_name.trim(),
         phone: phone.trim() === '' ? null : phone.trim(),
+        birthdate: birthdate === '' ? null : birthdate,
+        gender: gender === '' ? null : gender,
       });
-      if (user) update_user({ ...user, email: saved.email });
+      if (user) update_user({ ...user, email: saved.email, full_name: saved.full_name });
       profile.set_data(saved);
       toast.push('success', 'Profile Saved');
     } catch (err) {
@@ -101,9 +112,18 @@ export function ProfilePage() {
                 {errors.form}
               </p>
             ) : null}
-            <FloatField label="Email" type="email" value={email} maxLength={254} error={errors.email} onChange={(e) => setEmail(e.target.value)} />
-            <FloatField label="Full Name" value={full_name} maxLength={100} error={errors.full_name} onChange={(e) => setFullName(e.target.value)} />
-            <FloatField label="Phone" type="tel" value={phone} maxLength={30} error={errors.phone} onChange={(e) => setPhone(e.target.value)} />
+            <div className="form-grid">
+              <div className="span-2">
+                <FloatField label="Full Name" value={full_name} maxLength={100} error={errors.full_name} onChange={(e) => setFullName(e.target.value)} />
+              </div>
+              <div className="span-2">
+                <FloatField label="Email" type="email" value={email} maxLength={254} error={errors.email} onChange={(e) => setEmail(e.target.value)} />
+              </div>
+              <DateField label="Birthdate" value={birthdate} error={errors.birthdate} onChange={(e) => setBirthdate(e.target.value)} />
+              <FloatField label="Age" floated readOnly tabIndex={-1} value={age_from(birthdate)?.toString() ?? ''} onChange={() => undefined} />
+              <SelectField label="Gender" value={gender} options={GENDER_OPTIONS} onChange={(e) => setGender(e.target.value)} />
+              <FloatField label="Phone" type="tel" value={phone} maxLength={30} error={errors.phone} onChange={(e) => setPhone(e.target.value)} />
+            </div>
             <button type="submit" className="btn" disabled={busy}>
               {busy ? 'Saving' : 'Save Profile'}
             </button>
@@ -115,23 +135,21 @@ export function ProfilePage() {
                 {pw_errors.form}
               </p>
             ) : null}
-            <FloatField
+            <PasswordField
               label="Current Password"
-              type="password"
               value={current}
               error={pw_errors.current_password}
               onChange={(e) => setCurrent(e.target.value)}
             />
-            <FloatField
+            <PasswordField
               label="New Password"
-              type="password"
+              help
               value={next}
               error={pw_errors.new_password}
               onChange={(e) => setNext(e.target.value)}
             />
-            <FloatField
+            <PasswordField
               label="Confirm New Password"
-              type="password"
               value={confirm}
               error={pw_errors.confirm}
               onChange={(e) => setConfirm(e.target.value)}

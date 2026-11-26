@@ -5,6 +5,7 @@ export interface EventItem {
   name: string;
   open_date: string | null;
   close_date: string | null;
+  description: string | null;
   is_active: number;
 }
 
@@ -42,6 +43,7 @@ export interface Card {
   name: string;
   talent: string;
   media_url: string | null;
+  reason: string | null;
   status: Status;
   reject_reason: string | null;
   score: number | null;
@@ -65,6 +67,7 @@ export interface AdminApplicant {
   name: string;
   talent: string;
   media_url: string | null;
+  reason: string | null;
   status: Status;
   reject_reason: string | null;
   is_flagged: number;
@@ -163,6 +166,7 @@ export interface UserRow {
   id: number;
   email: string;
   role: 'admin' | 'user';
+  full_name: string | null;
   created_at: string;
 }
 
@@ -197,6 +201,7 @@ export interface UserApplication {
   name: string;
   talent: string;
   media_url: string | null;
+  reason: string | null;
   status: Status;
   reject_reason: string | null;
   score: number | null;
@@ -211,6 +216,7 @@ export interface OpenEvent {
   name: string;
   open_date: string | null;
   close_date: string | null;
+  description: string | null;
   status: EventStatus;
   categories: Category[];
 }
@@ -221,5 +227,8 @@ export interface Profile {
   role: 'admin' | 'user';
   full_name: string | null;
   phone: string | null;
+  birthdate: string | null;
+  gender: string | null;
+  age: number | null;
   created_at: string;
 }

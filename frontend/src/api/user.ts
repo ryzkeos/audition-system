@@ -33,12 +33,18 @@ async function upload(file: File): Promise<string> {
 export const user_api = {
   open_events: () => api<{ events: OpenEvent[] }>('/events/open'),
   profile: () => api<{ profile: Profile }>('/profile').then((r) => r.profile),
-  save_profile: (input: { email: string; full_name: string | null; phone: string | null }) =>
+  save_profile: (input: {
+    email: string;
+    full_name: string | null;
+    phone: string | null;
+    birthdate: string | null;
+    gender: string | null;
+  }) =>
     api<{ profile: Profile }>('/profile', { method: 'PUT', body: input }).then((r) => r.profile),
   change_password: (current_password: string, new_password: string) =>
     api<{ ok: boolean }>('/profile/password', { method: 'PUT', body: { current_password, new_password } }),
   applications: () => api<{ applications: UserApplication[] }>('/applications'),
-  apply: (input: { category_id: number; name: string; talent: string; media_url: string | null }) =>
+  apply: (input: { category_id: number; name: string; talent: string; reason: string; media_url: string | null }) =>
     api<{ application: UserApplication }>('/applications', { method: 'POST', body: input }),
   withdraw: (id: number) => api<{ application: UserApplication }>(`/applications/${id}/withdraw`, { method: 'POST' }),
   messages: (id: number) => api<{ messages: Message[] }>(`/applications/${id}/messages`),

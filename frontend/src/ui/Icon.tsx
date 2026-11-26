@@ -25,7 +25,13 @@ export type IconName =
   | 'list'
   | 'link'
   | 'board'
-  | 'users';
+  | 'users'
+  | 'help'
+  | 'eye'
+  | 'eye-off'
+  | 'filter'
+  | 'logout'
+  | 'upload';
 
 const PATHS: Record<IconName, string> = {
   'chevron-down': 'M6 9l6 6 6-6',
@@ -54,6 +60,12 @@ const PATHS: Record<IconName, string> = {
   list: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',
   link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
   board: 'M4 5h5v14H4zM10 5h5v9h-5zM16 5h4v12h-4z',
+  help: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01',
+  eye: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+  'eye-off': 'M3 3l18 18M10.6 6.1A9.8 9.8 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6C3.7 8.4 2 12 2 12s3.5 7 10 7c1.5 0 2.8-.3 4-.9M9.9 9.9a3 3 0 0 0 4.2 4.2',
+  filter: 'M4 5h16l-6 8v6l-4-2v-4z',
+  logout: 'M9 4H5v16h4M16 8l4 4-4 4M20 12H9',
+  upload: 'M12 16V4M7 9l5-5 5 5M4 20h16',
   users: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM3 20a6 6 0 0 1 12 0M16 4.5a3.5 3.5 0 0 1 0 6.5M18 14a6 6 0 0 1 3 6',
 };
 

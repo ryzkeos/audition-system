@@ -8,8 +8,6 @@ interface NavItem {
   icon: IconName;
 }
 
-const GUEST: NavItem[] = [{ to: '/dashboard', label: 'Dashboard', icon: 'home' }];
-
 const APPLICANT: NavItem[] = [
   { to: '/dashboard', label: 'Dashboard', icon: 'home' },
   { to: '/applications', label: 'My Applications', icon: 'file' },
@@ -28,7 +26,8 @@ const ADMIN: NavItem[] = [
 
 export function MainNav() {
   const { user } = useAuth();
-  const items = !user ? GUEST : user.role === 'admin' ? ADMIN : APPLICANT;
+  if (!user) return null;
+  const items = user.role === 'admin' ? ADMIN : APPLICANT;
   return (
     <nav className="main-nav" aria-label="Main">
       {items.map((item) => (

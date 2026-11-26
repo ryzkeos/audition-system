@@ -19,37 +19,28 @@ import { DashboardPage } from './pages/user/DashboardPage';
 import { MyApplicationsPage } from './pages/user/MyApplicationsPage';
 import { ProfilePage } from './pages/user/ProfilePage';
 import { UserLayout } from './pages/user/UserLayout';
+import { Logo } from './ui/Logo';
 import { MainNav } from './ui/MainNav';
 import { NotificationsBell } from './ui/NotificationsBell';
+import { ProfileMenu } from './ui/ProfileMenu';
 import { ThemeProvider, ThemeToggle } from './ui/ThemeProvider';
-import { ToastProvider, useToast } from './ui/ToastProvider';
+import { ToastProvider } from './ui/ToastProvider';
 
 function Shell({ children }: { children: ReactNode }) {
-  const { user, logout } = useAuth();
-  const toast = useToast();
-
-  async function sign_out() {
-    try {
-      await logout();
-    } catch {
-      toast.push('error', 'Could Not Log Out, Please Try Again');
-    }
-  }
+  const { user } = useAuth();
 
   return (
     <div className="app-shell">
       <header className="app-header">
         <Link to="/" className="app-brand">
-          Audisys Talent
+          <Logo />
+          <span>Audisys Talent</span>
         </Link>
-        <MainNav />
         <div className="app-actions">
           {user ? <NotificationsBell /> : null}
           <ThemeToggle />
           {user ? (
-            <button type="button" className="btn btn-quiet" onClick={sign_out}>
-              Log Out
-            </button>
+            <ProfileMenu />
           ) : (
             <>
               <Link to="/login" className="btn btn-quiet">
@@ -62,6 +53,7 @@ function Shell({ children }: { children: ReactNode }) {
           )}
         </div>
       </header>
+      <MainNav />
       {children}
     </div>
   );
@@ -167,8 +159,15 @@ function Routed() {
         >
           <Route path="/applications" element={<MyApplicationsPage />} />
           <Route path="/apply" element={<ApplyPage />} />
-          <Route path="/profile" element={<ProfilePage />} />
         </Route>
+        <Route
+          path="/profile"
+          element={
+            <Gate>
+              <ProfilePage />
+            </Gate>
+          }
+        />
         <Route path="/forgot-password" element={reset_enabled ? <ForgotPasswordPage /> : <NotFound />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
