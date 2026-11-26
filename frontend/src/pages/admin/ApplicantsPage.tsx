@@ -3,6 +3,8 @@ import { admin_api } from '../../api/admin';
 import type { AdminApplicant, ApplicantQuery, Status } from '../../api/types';
 import { format_datetime, format_score } from '../../lib/format';
 import { useAsync } from '../../lib/useAsync';
+import { useCatalog } from '../../lib/useCatalog';
+import { EventCategoryFilter } from '../../ui/EventCategoryFilter';
 import { FlagMark, StatusBadge, TableWrap } from '../../ui/Bits';
 import { FloatField } from '../../ui/FloatField';
 import { SelectField } from '../../ui/Fields';
@@ -19,6 +21,7 @@ const COLUMNS: Array<{ key: string; label: string; sort?: string; num?: boolean 
   { key: 'name', label: 'Name', sort: 'name' },
   { key: 'email', label: 'Email' },
   { key: 'talent', label: 'Talent' },
+  { key: 'event', label: 'Event' },
   { key: 'category', label: 'Category' },
   { key: 'stage', label: 'Stage' },
   { key: 'status', label: 'Status', sort: 'status' },
@@ -29,7 +32,8 @@ const COLUMNS: Array<{ key: string; label: string; sort?: string; num?: boolean 
 
 export function ApplicantsPage() {
   const toast = useToast();
-  const categories = useAsync(() => admin_api.categories(), []);
+  const catalog = useCatalog();
+  const [event_id, setEventId] = useState('');
   const [category_id, setCategoryId] = useState('');
   const [status, setStatus] = useState<Status | ''>('');
   const [flagged, setFlagged] = useState<'' | 'true' | 'false'>('');
@@ -47,9 +51,10 @@ export function ApplicantsPage() {
     return () => window.clearTimeout(timer);
   }, [q_input]);
 
-  useEffect(() => setPage(1), [category_id, status, flagged, q, sort, dir]);
+  useEffect(() => setPage(1), [event_id, category_id, status, flagged, q, sort, dir]);
 
   const query: ApplicantQuery = {
+    event_id: event_id ? Number(event_id) : undefined,
     category_id: category_id ? Number(category_id) : undefined,
     status,
     flagged: flagged === '' ? '' : flagged === 'true',
@@ -60,7 +65,7 @@ export function ApplicantsPage() {
 
   const list = useAsync(
     () => admin_api.applicants({ ...query, page, page_size: PAGE_SIZE }),
-    [category_id, status, flagged, q, sort, dir, page],
+    [event_id, category_id, status, flagged, q, sort, dir, page],
   );
 
   function sort_by(key: string) {
@@ -114,11 +119,17 @@ export function ApplicantsPage() {
 
       <div className="toolbar">
         <FloatField label="Search Name, Talent or Email" type="search" value={q_input} onChange={(e) => setQInput(e.target.value)} />
-        <SelectField
-          label="Category"
-          value={category_id}
-          options={[{ value: '', label: 'All Categories' }, ...(categories.data ?? []).map((c) => ({ value: c.id, label: c.name }))]}
-          onChange={(e) => setCategoryId(e.target.value)}
+        <EventCategoryFilter
+          all
+          events={catalog.events}
+          categories={catalog.categories}
+          event_id={event_id}
+          category_id={category_id}
+          onEvent={(value) => {
+            setEventId(value);
+            setCategoryId('');
+          }}
+          onCategory={setCategoryId}
         />
         <SelectField
           label="Status"
@@ -172,7 +183,7 @@ export function ApplicantsPage() {
                     </th>
                   ))}
                   <th>Flag</th>
-                  <th>
+                  <th className="act">
                     <span className="sr-only">Actions</span>
                   </th>
                 </tr>
@@ -203,6 +214,7 @@ export function ApplicantsPage() {
                         {row.talent}
                       </span>
                     </td>
+                    <td>{row.event_name}</td>
                     <td>{row.category_name}</td>
                     <td>{row.stage_name}</td>
                     <td>
@@ -212,7 +224,7 @@ export function ApplicantsPage() {
                     <td>{row.audition_slot ? format_datetime(row.audition_slot) : 'Not Set'}</td>
                     <td>{format_datetime(row.created_at)}</td>
                     <td>{row.is_flagged === 1 ? <FlagMark flagged /> : <span className="muted">No</span>}</td>
-                    <td>
+                    <td className="act">
                       <button type="button" className="btn btn-sm btn-quiet" onClick={() => setDetailId(row.id)}>
                         Open
                       </button>
@@ -229,21 +241,23 @@ export function ApplicantsPage() {
       {selected.size > 0 ? (
         <div className="bulk-bar" role="region" aria-label="Bulk Actions">
           <strong>{selected.size} Selected</strong>
-          <button type="button" className="btn btn-sm" onClick={() => void bulk('approve')}>
-            Approve
-          </button>
-          <button type="button" className="btn btn-sm btn-danger" onClick={() => setRejectMany(true)}>
-            Reject
-          </button>
-          <button type="button" className="btn btn-sm btn-quiet" onClick={() => void bulk('flag', true)}>
-            Flag
-          </button>
-          <button type="button" className="btn btn-sm btn-quiet" onClick={() => void bulk('flag', false)}>
-            Unflag
-          </button>
-          <button type="button" className="btn btn-sm btn-quiet" onClick={() => setSelected(new Set())}>
-            Clear
-          </button>
+          <div className="btn-row">
+            <button type="button" className="btn btn-sm" onClick={() => void bulk('approve')}>
+              Approve
+            </button>
+            <button type="button" className="btn btn-sm btn-danger" onClick={() => setRejectMany(true)}>
+              Reject
+            </button>
+            <button type="button" className="btn btn-sm btn-quiet" onClick={() => void bulk('flag', true)}>
+              Flag
+            </button>
+            <button type="button" className="btn btn-sm btn-quiet" onClick={() => void bulk('flag', false)}>
+              Unflag
+            </button>
+            <button type="button" className="btn btn-sm btn-quiet" onClick={() => setSelected(new Set())}>
+              Clear
+            </button>
+          </div>
         </div>
       ) : null}
 

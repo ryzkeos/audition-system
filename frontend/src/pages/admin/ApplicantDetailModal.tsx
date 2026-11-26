@@ -53,8 +53,8 @@ export function ApplicantDetailModal({ id, onClose, onChanged }: { id: number; o
               <StatusBadge status={applicant.status} />
               <FlagMark flagged={applicant.is_flagged === 1} />
             </div>
-            <span className="muted">
-              {applicant.category_name} / {applicant.stage_name}
+            <span className="muted ellipsis" title={`${applicant.event_name} / ${applicant.category_name} / ${applicant.stage_name}`}>
+              {applicant.event_name} / {applicant.category_name} / {applicant.stage_name}
             </span>
           </div>
           <div className="tabs" role="tablist" aria-label="Applicant Sections">

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { admin_api } from '../../api/admin';
 import { useAsync } from '../../lib/useAsync';
+import { useCatalog } from '../../lib/useCatalog';
 import { FloatField } from '../../ui/FloatField';
 import { SelectField, TextAreaField } from '../../ui/Fields';
 import { FormDialog } from '../../ui/FormDialog';
@@ -101,7 +102,7 @@ export function ReorderDialog({
         Currently at Position {position} of {total}.
       </p>
       <FloatField label="New Position" inputMode="numeric" value={value} onChange={(e) => setValue(e.target.value)} />
-      <div className="stage-tools">
+      <div className="btn-row">
         <button type="button" className="btn btn-quiet btn-sm" onClick={() => setValue('1')}>
           To Head
         </button>
@@ -132,7 +133,7 @@ export function MoveDialog({
 }: DialogProps & { current_stage_id: number; current_category_id: number }) {
   const [category_id, setCategoryId] = useState(current_category_id);
   const [stage_id, setStageId] = useState<number | null>(null);
-  const categories = useAsync(() => admin_api.categories(), []);
+  const catalog = useCatalog();
   const stages = useAsync(() => admin_api.board(category_id), [category_id]);
 
   const choices = (stages.data ?? []).filter((s) => s.id !== current_stage_id);
@@ -149,14 +150,14 @@ export function MoveDialog({
         onDone(`${target.name} moved`);
       }}
     >
-      {categories.loading && !categories.data ? (
+      {catalog.loading ? (
         <SkeletonBlock rows={2} height="2.75rem" />
       ) : (
         <>
           <SelectField
             label="Category"
             value={category_id}
-            options={(categories.data ?? []).map((c) => ({ value: c.id, label: c.name }))}
+            options={catalog.categories.map((c) => ({ value: c.id, label: `${catalog.event_name(c.event_id)}: ${c.name}` }))}
             onChange={(e) => {
               setCategoryId(Number(e.target.value));
               setStageId(null);

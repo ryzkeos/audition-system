@@ -14,7 +14,7 @@ export function UsersPage() {
   const [target, setTarget] = useState<UserRow | null>(null);
 
   return (
-    <main className="page">
+    <main className="page page-wide">
       <div className="page-head">
         <h1>Users</h1>
       </div>
@@ -32,7 +32,7 @@ export function UsersPage() {
                 <th>Email</th>
                 <th>Role</th>
                 <th>Joined</th>
-                <th>
+                <th className="act">
                   <span className="sr-only">Actions</span>
                 </th>
               </tr>
@@ -43,7 +43,7 @@ export function UsersPage() {
                   <td>{u.email}</td>
                   <td>{u.role === 'admin' ? 'Admin' : 'User'}</td>
                   <td>{format_datetime(u.created_at)}</td>
-                  <td>
+                  <td className="act">
                     {u.role === 'user' ? (
                       <button type="button" className="btn btn-sm btn-quiet" onClick={() => setTarget(u)}>
                         Make Admin

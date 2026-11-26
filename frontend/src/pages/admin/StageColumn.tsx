@@ -82,7 +82,9 @@ export function StageColumn(props: StageColumnProps) {
         <div className="stage-title">
           <h3>
             <span className="chain-pos">{stage.position}</span>
-            {stage.name}
+            <span className="ellipsis" title={stage.name}>
+              {stage.name}
+            </span>
           </h3>
           <div className="stage-tools">
             <button
@@ -114,84 +116,93 @@ export function StageColumn(props: StageColumnProps) {
         <QuotaBar approved={stage.approved} quota={stage.quota} />
         <div className="stage-meta">
           <span>Pass Score {stage.pass_score}</span>
+          <span>{stage.counts.total} in Chain</span>
           <span>{stage.counts.pending} Pending</span>
           <span>{stage.counts.rejected} Rejected</span>
-          <span>{stage.counts.total} in Chain</span>
-          {stage.full ? <strong className="ok-text">Stage Full</strong> : null}
+          <span>{stage.approved} Approved</span>
+          {stage.full ? (
+            <strong className="ok-text">Stage Full</strong>
+          ) : (
+            <span>{Math.max(0, stage.quota - stage.approved)} Open Slots</span>
+          )}
         </div>
       </div>
 
-      {cards.error && !data ? (
-        <ErrorState message={cards.error} onRetry={cards.reload} />
-      ) : !data ? (
-        <SkeletonBlock rows={3} height="4.5rem" />
-      ) : data.items.length === 0 ? (
-        <EmptyState title="No Applicants" hint={status || q ? 'Nothing Matches the Filters' : 'This Stage Is Empty'} />
-      ) : (
-        <>
-          <ul className="card-list" ref={list} aria-busy={cards.loading ? 'true' : undefined}>
-            {data.items.map((card, index) => (
-              <li key={card.id}>
-                {index > 0 || card.position > 1 ? (
-                  <span className="card-link" aria-hidden="true">
-                    <Icon name="arrow-down" size={14} />
-                  </span>
-                ) : null}
-                <div
-                  className="app-card"
-                  data-dragging={drag_id === card.id ? 'true' : undefined}
-                  data-over={over_id === card.id ? 'true' : undefined}
-                  draggable
-                  onDragStart={(e) => {
-                    e.dataTransfer.setData('text/plain', String(card.id));
-                    e.dataTransfer.effectAllowed = 'move';
-                    setDragId(card.id);
-                  }}
-                  onDragOver={(e) => on_drag_over(e, card)}
-                  onDragLeave={() => setOverId(null)}
-                  onDrop={(e) => on_drop(e, card)}
-                  onDragEnd={() => {
-                    setDragId(null);
-                    setOverId(null);
-                  }}
-                >
-                  <div className="card-row">
-                    <input
-                      type="checkbox"
-                      checked={selected.has(card.id)}
-                      onChange={() => props.onToggle(card.id)}
-                      aria-label={`Select ${card.name}`}
-                    />
-                    <span className="chain-pos grip" title="Drag to Reorder" aria-hidden="true">
-                      {card.position}
-                    </span>
-                    <Avatar name={card.name} url={card.media_url} />
-                    <button
-                      type="button"
-                      className="card-main"
-                      data-card-main={card.id}
-                      aria-haspopup="dialog"
-                      aria-label={`${card.name}, Position ${card.position}, Open Actions. Alt Plus Arrow Keys Reorder`}
-                      onClick={() => props.onOpen(card)}
-                      onKeyDown={(e) => on_keydown(e, card)}
+      <div className="stage-body">
+        {cards.error && !data ? (
+          <ErrorState message={cards.error} onRetry={cards.reload} />
+        ) : !data ? (
+          <SkeletonBlock rows={3} height="4.5rem" />
+        ) : data.items.length === 0 ? (
+          <EmptyState title="No Applicants" hint={status || q ? 'Nothing Matches the Filters' : 'This Stage Is Empty'} />
+        ) : (
+          <>
+            <div className="stage-scroll">
+              <ul className="card-list" ref={list} aria-busy={cards.loading ? 'true' : undefined}>
+                {data.items.map((card, index) => (
+                  <li key={card.id}>
+                    {index > 0 || card.position > 1 ? (
+                      <span className="card-link" aria-hidden="true">
+                        <Icon name="arrow-down" size={14} />
+                      </span>
+                    ) : null}
+                    <div
+                      className="app-card"
+                      data-dragging={drag_id === card.id ? 'true' : undefined}
+                      data-over={over_id === card.id ? 'true' : undefined}
+                      draggable
+                      onDragStart={(e) => {
+                        e.dataTransfer.setData('text/plain', String(card.id));
+                        e.dataTransfer.effectAllowed = 'move';
+                        setDragId(card.id);
+                      }}
+                      onDragOver={(e) => on_drag_over(e, card)}
+                      onDragLeave={() => setOverId(null)}
+                      onDrop={(e) => on_drop(e, card)}
+                      onDragEnd={() => {
+                        setDragId(null);
+                        setOverId(null);
+                      }}
                     >
-                      <strong>{card.name}</strong>
-                      <span className="muted">{card.talent}</span>
-                    </button>
-                    <FlagMark flagged={card.is_flagged} />
-                  </div>
-                  <div className="card-sub">
-                    <StatusBadge status={card.status} />
-                    <span>Score {format_score(card.score)}</span>
-                    {card.audition_slot ? <span>{format_datetime(card.audition_slot)}</span> : null}
-                  </div>
-                </div>
-              </li>
-            ))}
-          </ul>
-          <Pagination page={data.page} page_size={data.page_size} total={data.total} onPage={setPage} />
-        </>
-      )}
+                      <div className="card-row">
+                        <input
+                          type="checkbox"
+                          checked={selected.has(card.id)}
+                          onChange={() => props.onToggle(card.id)}
+                          aria-label={`Select ${card.name}`}
+                        />
+                        <span className="chain-pos grip" title="Drag to Reorder" aria-hidden="true">
+                          {card.position}
+                        </span>
+                        <Avatar name={card.name} url={card.media_url} />
+                        <button
+                          type="button"
+                          className="card-main"
+                          data-card-main={card.id}
+                          aria-haspopup="dialog"
+                          aria-label={`${card.name}, Position ${card.position}, Open Actions. Alt Plus Arrow Keys Reorder`}
+                          onClick={() => props.onOpen(card)}
+                          onKeyDown={(e) => on_keydown(e, card)}
+                        >
+                          <strong>{card.name}</strong>
+                          <span className="muted">{card.talent}</span>
+                        </button>
+                        <FlagMark flagged={card.is_flagged} />
+                      </div>
+                      <div className="card-sub">
+                        <StatusBadge status={card.status} />
+                        <span>Score {format_score(card.score)}</span>
+                        {card.audition_slot ? <span>{format_datetime(card.audition_slot)}</span> : null}
+                      </div>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <Pagination page={data.page} page_size={data.page_size} total={data.total} onPage={setPage} />
+          </>
+        )}
+      </div>
     </section>
   );
 }

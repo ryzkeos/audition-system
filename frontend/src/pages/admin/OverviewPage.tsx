@@ -1,7 +1,9 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { admin_api } from '../../api/admin';
 import type { StageCounts } from '../../api/types';
 import { useAsync } from '../../lib/useAsync';
+import { useCatalog } from '../../lib/useCatalog';
+import { SelectField } from '../../ui/Fields';
 import { StatusBadge, TableWrap, QuotaBar } from '../../ui/Bits';
 import { Icon } from '../../ui/Icon';
 import { Pagination } from '../../ui/Pagination';
@@ -44,11 +46,21 @@ const COUNT_LABEL: Record<(typeof COUNT_HEADS)[number], string> = {
 export function OverviewPage() {
   const toast = useToast();
   const overview = useAsync(() => admin_api.overview(), []);
+  const catalog = useCatalog();
+  const [event_id, setEventId] = useState('');
   const [tab, setTab] = useState<ListStatus>('rejected');
   const [page, setPage] = useState(1);
   const list = useAsync(
-    () => admin_api.applicants({ status: tab, sort: 'created_at', dir: 'desc', page, page_size: 10 }),
-    [tab, page],
+    () =>
+      admin_api.applicants({
+        status: tab,
+        event_id: event_id ? Number(event_id) : undefined,
+        sort: 'created_at',
+        dir: 'desc',
+        page,
+        page_size: 10,
+      }),
+    [tab, page, event_id],
   );
 
   async function call_back(id: number, name: string) {
@@ -64,6 +76,16 @@ export function OverviewPage() {
 
   const data = overview.data;
 
+  const view = useMemo(() => {
+    if (!data) return undefined;
+    if (!event_id) return { totals: data.totals, by_category: data.by_category, by_stage: data.by_stage };
+    const by_category = data.by_category.filter((c) => String(c.event_id) === event_id);
+    const ids = new Set(by_category.map((c) => c.category_id));
+    const totals = { total: 0, pending: 0, approved: 0, rejected: 0, withdrawn: 0 };
+    for (const c of by_category) for (const key of COUNT_HEADS) totals[key] += c.counts[key];
+    return { totals, by_category, by_stage: data.by_stage.filter((s) => ids.has(s.category_id)) };
+  }, [data, event_id]);
+
   return (
     <main className="page page-wide">
       <div className="page-head">
@@ -73,18 +95,30 @@ export function OverviewPage() {
         </a>
       </div>
 
+      <div className="toolbar">
+        <SelectField
+          label="Audition Event"
+          value={event_id}
+          options={[{ value: '', label: 'All Events' }, ...catalog.events.map((e) => ({ value: e.id, label: e.name }))]}
+          onChange={(e) => {
+            setEventId(e.target.value);
+            setPage(1);
+          }}
+        />
+      </div>
+
       {overview.error && !data ? (
         <ErrorState message={overview.error} onRetry={overview.reload} />
-      ) : !data ? (
+      ) : !data || !view ? (
         <SkeletonBlock rows={4} height="4rem" />
       ) : (
         <>
           <div className="stats-grid">
-            <Stat label="Total Applications" value={data.totals.total} />
-            <Stat label="Pending" value={data.totals.pending} />
-            <Stat label="Approved" value={data.totals.approved} />
-            <Stat label="Rejected" value={data.totals.rejected} />
-            <Stat label="Withdrawn" value={data.totals.withdrawn} />
+            <Stat label="Total Applications" value={view.totals.total} />
+            <Stat label="Pending" value={view.totals.pending} />
+            <Stat label="Approved" value={view.totals.approved} />
+            <Stat label="Rejected" value={view.totals.rejected} />
+            <Stat label="Withdrawn" value={view.totals.withdrawn} />
           </div>
 
           <section className="section">
@@ -93,6 +127,7 @@ export function OverviewPage() {
               <table>
                 <thead>
                   <tr>
+                    <th>Event</th>
                     <th>Category</th>
                     {COUNT_HEADS.map((h) => (
                       <th key={h} className="num">
@@ -102,8 +137,9 @@ export function OverviewPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {data.by_category.map((c) => (
+                  {view.by_category.map((c) => (
                     <tr key={c.category_id}>
+                      <td>{catalog.event_name(c.event_id)}</td>
                       <td>{c.category_name}</td>
                       <CountCells counts={c.counts} />
                     </tr>
@@ -130,7 +166,7 @@ export function OverviewPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {data.by_stage.map((s) => (
+                  {view.by_stage.map((s) => (
                     <tr key={s.stage_id}>
                       <td>{s.category_name}</td>
                       <td>
@@ -165,7 +201,7 @@ export function OverviewPage() {
               }}
             >
               {STATUS_LABEL[t]}
-              {data ? ` (${data.totals[t]})` : ''}
+              {view ? ` (${view.totals[t]})` : ''}
             </button>
           ))}
         </div>
@@ -183,12 +219,13 @@ export function OverviewPage() {
                 <thead>
                   <tr>
                     <th>Name</th>
+                    <th>Event</th>
                     <th>Category</th>
                     <th>Stage</th>
                     <th>Status</th>
                     {tab === 'rejected' ? <th>Reason</th> : <th>Updated</th>}
                     {tab === 'rejected' ? (
-                      <th>
+                      <th className="act">
                         <span className="sr-only">Call Back</span>
                       </th>
                     ) : null}
@@ -198,6 +235,7 @@ export function OverviewPage() {
                   {list.data.items.map((row) => (
                     <tr key={row.id}>
                       <td>{row.name}</td>
+                      <td>{row.event_name}</td>
                       <td>{row.category_name}</td>
                       <td>{row.stage_name}</td>
                       <td>
@@ -213,7 +251,7 @@ export function OverviewPage() {
                         <td>{format_datetime(row.created_at)}</td>
                       )}
                       {tab === 'rejected' ? (
-                        <td>
+                        <td className="act">
                           <button type="button" className="btn btn-sm" onClick={() => void call_back(row.id, row.name)}>
                             Call Back
                           </button>

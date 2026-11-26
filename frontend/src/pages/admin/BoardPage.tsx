@@ -3,6 +3,8 @@ import { useSearchParams } from 'react-router-dom';
 import { admin_api } from '../../api/admin';
 import type { Card, Stage, Status } from '../../api/types';
 import { useAsync } from '../../lib/useAsync';
+import { useCatalog } from '../../lib/useCatalog';
+import { EventCategoryFilter } from '../../ui/EventCategoryFilter';
 import { FloatField } from '../../ui/FloatField';
 import { SelectField } from '../../ui/Fields';
 import { Icon } from '../../ui/Icon';
@@ -43,10 +45,17 @@ function use_debounced(value: string, delay: number): string {
 export function BoardPage() {
   const toast = useToast();
   const [params, setParams] = useSearchParams();
-  const categories = useAsync(() => admin_api.categories(), []);
+  const catalog = useCatalog();
 
-  const requested = Number(params.get('category')) || 0;
-  const category_id = requested || categories.data?.[0]?.id || 0;
+  const requested_category = Number(params.get('category')) || 0;
+  const requested_event = Number(params.get('event')) || 0;
+  const linked = catalog.categories.find((c) => c.id === requested_category);
+  const event_id = linked?.event_id ?? requested_event ?? 0;
+  const event_ids = new Set(catalog.categories.map((c) => c.event_id));
+  const active_event =
+    catalog.events.find((e) => e.id === event_id)?.id ?? catalog.events.find((e) => event_ids.has(e.id))?.id ?? catalog.events[0]?.id ?? 0;
+  const event_categories = catalog.categories.filter((c) => c.event_id === active_event);
+  const category_id = event_categories.find((c) => c.id === requested_category)?.id ?? event_categories[0]?.id ?? 0;
   const board = useAsync(
     () => (category_id ? admin_api.board(category_id) : Promise.resolve([] as Stage[])),
     [category_id],
@@ -149,21 +158,27 @@ export function BoardPage() {
         </button>
       </div>
 
-      {categories.error && !categories.data ? (
-        <ErrorState message={categories.error} onRetry={categories.reload} />
-      ) : !categories.data ? (
+      {catalog.error && catalog.loading ? (
+        <ErrorState message={catalog.error} onRetry={catalog.reload} />
+      ) : catalog.loading ? (
         <SkeletonBlock rows={2} />
-      ) : categories.data.length === 0 ? (
-        <EmptyState title="No Talent Categories Yet" hint="Create an Event and a Category on the Events Page First" />
+      ) : catalog.events.length === 0 ? (
+        <EmptyState title="No Audition Events Yet" hint="Create an Event on the Events Page First" />
       ) : (
         <>
           <div className="toolbar">
-            <SelectField
-              label="Talent Category"
-              value={category_id}
-              options={categories.data.map((c) => ({ value: c.id, label: c.name }))}
-              onChange={(e) => {
-                setParams({ category: e.target.value });
+            <EventCategoryFilter
+              events={catalog.events}
+              categories={catalog.categories}
+              event_id={String(active_event)}
+              category_id={category_id ? String(category_id) : ''}
+              onEvent={(value) => {
+                const first = catalog.categories.find((c) => String(c.event_id) === value);
+                setParams(first ? { event: value, category: String(first.id) } : { event: value });
+                setSelected(new Set());
+              }}
+              onCategory={(value) => {
+                setParams({ event: String(active_event), category: value });
                 setSelected(new Set());
               }}
             />
@@ -186,6 +201,8 @@ export function BoardPage() {
             <ErrorState message={board.error} onRetry={board.reload} />
           ) : !board.data ? (
             <SkeletonBlock rows={3} height="6rem" />
+          ) : !category_id ? (
+            <EmptyState title="No Talent Categories in This Event" hint="Add a Category to This Event on the Events Page" />
           ) : stages.length === 0 ? (
             <EmptyState
               title="No Stages in This Category"
@@ -228,24 +245,26 @@ export function BoardPage() {
           {selected.size > 0 ? (
             <div className="bulk-bar" role="region" aria-label="Bulk Actions">
               <strong>{selected.size} Selected</strong>
-              <button type="button" className="btn btn-sm" onClick={() => void bulk_simple('approve')}>
-                Approve
-              </button>
-              <button type="button" className="btn btn-sm btn-danger" onClick={() => setBulk('reject')}>
-                Reject
-              </button>
-              <button type="button" className="btn btn-sm btn-quiet" onClick={() => setBulk('move')}>
-                Move
-              </button>
-              <button type="button" className="btn btn-sm btn-quiet" onClick={() => void bulk_simple('flag', true)}>
-                Flag
-              </button>
-              <button type="button" className="btn btn-sm btn-quiet" onClick={() => void bulk_simple('flag', false)}>
-                Unflag
-              </button>
-              <button type="button" className="btn btn-sm btn-quiet" onClick={() => setSelected(new Set())}>
-                Clear
-              </button>
+              <div className="btn-row">
+                <button type="button" className="btn btn-sm" onClick={() => void bulk_simple('approve')}>
+                  Approve
+                </button>
+                <button type="button" className="btn btn-sm btn-danger" onClick={() => setBulk('reject')}>
+                  Reject
+                </button>
+                <button type="button" className="btn btn-sm btn-quiet" onClick={() => setBulk('move')}>
+                  Move
+                </button>
+                <button type="button" className="btn btn-sm btn-quiet" onClick={() => void bulk_simple('flag', true)}>
+                  Flag
+                </button>
+                <button type="button" className="btn btn-sm btn-quiet" onClick={() => void bulk_simple('flag', false)}>
+                  Unflag
+                </button>
+                <button type="button" className="btn btn-sm btn-quiet" onClick={() => setSelected(new Set())}>
+                  Clear
+                </button>
+              </div>
             </div>
           ) : null}
         </>

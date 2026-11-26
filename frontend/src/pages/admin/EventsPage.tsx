@@ -91,7 +91,7 @@ export function EventsPage() {
   const loaded = events.data && categories.data;
 
   return (
-    <main className="page">
+    <main className="page page-wide">
       <div className="page-head">
         <h1>Audition Events</h1>
         <button type="button" className="btn" onClick={() => setEventDialog({})}>
@@ -112,21 +112,26 @@ export function EventsPage() {
       ) : events.data?.length === 0 ? (
         <EmptyState title="No Events Yet" hint="Create an Event, Then Add Talent Categories to It" />
       ) : (
-        <div className="section" style={{ display: 'grid', gap: 'var(--space-4)' }}>
+        <div className="panel-grid">
           {events.data?.map((event) => {
             const own = categories.data?.filter((c) => c.event_id === event.id) ?? [];
             return (
-              <section key={event.id} className="stage-col" aria-label={event.name}>
+              <section key={event.id} className="panel" aria-label={event.name}>
                 <div className="stage-title">
-                  <h2 style={{ margin: 0 }}>{event.name}</h2>
+                  <h2>
+                    <span className="ellipsis" title={event.name}>
+                      {event.name}
+                    </span>
+                  </h2>
                   <span className="badge" data-status={event.is_active === 1 ? 'approved' : 'withdrawn'}>
                     {event.is_active === 1 ? 'Open' : 'Closed'}
                   </span>
                 </div>
-                <p className="muted" style={{ margin: 0 }}>
-                  {format_date(event.open_date)} To {format_date(event.close_date)}
-                </p>
-                <div className="stage-tools">
+                <div className="split">
+                  <span className="muted">{format_date(event.open_date)}</span>
+                  <span className="muted">{format_date(event.close_date)}</span>
+                </div>
+                <div className="btn-row">
                   <button type="button" className="btn btn-sm" onClick={() => void toggle(event)}>
                     {event.is_active === 1 ? 'Close Event' : 'Open Event'}
                   </button>
@@ -142,25 +147,25 @@ export function EventsPage() {
                   </button>
                 </div>
                 {own.length === 0 ? (
-                  <p className="muted">No Categories Yet.</p>
+                  <p className="muted">No Categories Yet</p>
                 ) : (
-                  <ul className="notice-list">
+                  <ul className="row-list">
                     {own.map((category) => (
-                      <li key={category.id} className="notice-item">
-                        <div className="stage-title">
-                          <strong>{category.name}</strong>
-                          <div className="stage-tools">
-                            <Link className="btn btn-sm btn-quiet" to={`/admin/board?category=${category.id}`}>
-                              Open Board
-                            </Link>
-                            <button
-                              type="button"
-                              className="btn btn-sm btn-quiet"
-                              onClick={() => setCategoryDialog({ event_id: event.id, category })}
-                            >
-                              Rename
-                            </button>
-                          </div>
+                      <li key={category.id} className="split">
+                        <span className="ellipsis" title={category.name}>
+                          {category.name}
+                        </span>
+                        <div className="stage-tools">
+                          <button
+                            type="button"
+                            className="btn btn-sm btn-quiet"
+                            onClick={() => setCategoryDialog({ event_id: event.id, category })}
+                          >
+                            Rename
+                          </button>
+                          <Link className="btn btn-sm btn-quiet" to={`/admin/board?event=${event.id}&category=${category.id}`}>
+                            Open Board
+                          </Link>
                         </div>
                       </li>
                     ))}
