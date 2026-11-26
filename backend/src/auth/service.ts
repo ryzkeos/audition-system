@@ -10,6 +10,7 @@ interface UserRow {
   email: string;
   password_hash: string;
   role: Role;
+  full_name: string | null;
 }
 
 const DUMMY_HASH_PROMISE = hash_password('not-a-real-password');
@@ -38,13 +39,13 @@ export async function signup(
       );
     const id = Number(result.lastInsertRowid);
     write_audit(db, { actor_id: id, action: 'user.signup' });
-    return { id, email, role: 'user' as Role };
+    return { id, email, role: 'user' as Role, full_name: details?.full_name ?? null };
   });
 }
 
 export async function login(db: Db, email: string, password: string): Promise<AuthUser> {
   const row = db
-    .prepare('SELECT id, email, password_hash, role FROM users WHERE email = ?')
+    .prepare('SELECT id, email, password_hash, role, full_name FROM users WHERE email = ?')
     .get(email) as unknown as UserRow | undefined;
   const ok = row
     ? await verify_password(password, row.password_hash)
@@ -53,7 +54,7 @@ export async function login(db: Db, email: string, password: string): Promise<Au
     throw new AppError(401, 'invalid_credentials', 'email or password is incorrect');
   }
   write_audit(db, { actor_id: row.id, action: 'auth.login' });
-  return { id: row.id, email: row.email, role: row.role };
+  return { id: row.id, email: row.email, role: row.role, full_name: row.full_name };
 }
 
 export function record_logout(db: Db, user_id: number): void {
@@ -62,13 +63,13 @@ export function record_logout(db: Db, user_id: number): void {
 
 export function list_users(db: Db): Array<AuthUser & { created_at: string }> {
   return db
-    .prepare('SELECT id, email, role, created_at FROM users ORDER BY id')
+    .prepare('SELECT id, email, role, full_name, created_at FROM users ORDER BY id')
     .all() as unknown as Array<AuthUser & { created_at: string }>;
 }
 
 export function promote_user(db: Db, actor_id: number, user_id: number): AuthUser {
   return transaction(db, () => {
-    const user = db.prepare('SELECT id, email, role FROM users WHERE id = ?').get(user_id) as
+    const user = db.prepare('SELECT id, email, role, full_name FROM users WHERE id = ?').get(user_id) as
       | unknown as AuthUser
       | undefined;
     if (!user) throw not_found('user');
