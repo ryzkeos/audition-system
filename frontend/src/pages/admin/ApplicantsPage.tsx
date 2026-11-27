@@ -13,7 +13,6 @@ import { Pagination } from '../../ui/Pagination';
 import { EmptyState, ErrorState, SkeletonBlock } from '../../ui/States';
 import { useToast } from '../../ui/ToastProvider';
 import { ApplicantDetailModal } from './ApplicantDetailModal';
-import { BulkRejectDialog } from './BulkDialogs';
 
 const PAGE_SIZE = 15;
 
@@ -43,9 +42,7 @@ export function ApplicantsPage() {
   const [sort, setSort] = useState('created_at');
   const [dir, setDir] = useState<'asc' | 'desc'>('desc');
   const [page, setPage] = useState(1);
-  const [selected, setSelected] = useState<Set<number>>(new Set());
   const [detail_id, setDetailId] = useState<number | null>(null);
-  const [reject_many, setRejectMany] = useState(false);
 
   useEffect(() => {
     const timer = window.setTimeout(() => setQ(q_input), 300);
@@ -77,38 +74,7 @@ export function ApplicantsPage() {
     }
   }
 
-  function toggle(id: number) {
-    setSelected((current) => {
-      const next = new Set(current);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  }
-
   const rows: AdminApplicant[] = list.data?.items ?? [];
-  const all_selected = rows.length > 0 && rows.every((r) => selected.has(r.id));
-
-  function toggle_all() {
-    setSelected((current) => {
-      const next = new Set(current);
-      if (all_selected) rows.forEach((r) => next.delete(r.id));
-      else rows.forEach((r) => next.add(r.id));
-      return next;
-    });
-  }
-
-  async function bulk(action: 'approve' | 'flag', flag?: boolean) {
-    try {
-      const result = await admin_api.bulk({ ids: [...selected], action, flagged: flag });
-      toast.push('success', `${result.processed} Applicants Updated`);
-      setSelected(new Set());
-      list.reload();
-    } catch (err) {
-      toast.push('error', err instanceof Error ? err.message : 'Something Went Wrong');
-    }
-  }
-
   return (
     <main className="page page-wide">
       <div className="page-head">
@@ -177,9 +143,6 @@ export function ApplicantsPage() {
             <table aria-busy={list.loading ? 'true' : undefined}>
               <thead>
                 <tr>
-                  <th className="c">
-                    <input type="checkbox" checked={all_selected} onChange={toggle_all} aria-label="Select All on This Page" />
-                  </th>
                   {COLUMNS.map((col) => (
                     <th key={col.key} className={col.c || col.num ? 'c' : undefined} aria-sort={col.sort && sort === col.sort ? (dir === 'asc' ? 'ascending' : 'descending') : undefined}>
                       {col.sort ? (
@@ -193,22 +156,12 @@ export function ApplicantsPage() {
                     </th>
                   ))}
                   <th className="c">Flag</th>
-                  <th className="act">
-                    <span className="sr-only">Actions</span>
-                  </th>
+                  <th className="act">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {rows.map((row) => (
                   <tr key={row.id}>
-                    <td className="c">
-                      <input
-                        type="checkbox"
-                        checked={selected.has(row.id)}
-                        onChange={() => toggle(row.id)}
-                        aria-label={`Select ${row.name}`}
-                      />
-                    </td>
                     <td>
                       <span className="cell-trunc" title={row.name}>
                         {row.name}
@@ -248,42 +201,8 @@ export function ApplicantsPage() {
         </>
       )}
 
-      {selected.size > 0 ? (
-        <div className="bulk-bar" role="region" aria-label="Bulk Actions">
-          <strong>{selected.size} Selected</strong>
-          <div className="btn-row">
-            <button type="button" className="btn btn-sm" onClick={() => void bulk('approve')}>
-              Approve
-            </button>
-            <button type="button" className="btn btn-sm btn-danger" onClick={() => setRejectMany(true)}>
-              Reject
-            </button>
-            <button type="button" className="btn btn-sm btn-quiet" onClick={() => void bulk('flag', true)}>
-              Flag
-            </button>
-            <button type="button" className="btn btn-sm btn-quiet" onClick={() => void bulk('flag', false)}>
-              Unflag
-            </button>
-            <button type="button" className="btn btn-sm btn-quiet" onClick={() => setSelected(new Set())}>
-              Clear
-            </button>
-          </div>
-        </div>
-      ) : null}
-
       {detail_id !== null ? (
         <ApplicantDetailModal id={detail_id} onClose={() => setDetailId(null)} onChanged={list.reload} />
-      ) : null}
-      {reject_many ? (
-        <BulkRejectDialog
-          ids={[...selected]}
-          onClose={() => setRejectMany(false)}
-          onDone={(m) => {
-            toast.push('success', m);
-            setSelected(new Set());
-            list.reload();
-          }}
-        />
       ) : null}
     </main>
   );

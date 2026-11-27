@@ -95,7 +95,7 @@ queue flow: the play button on a stage opens its queue, one applicant at a time 
 - the navigation tabs sit below the header and span the full width, scrolling sideways on narrow screens. admins see Stage Board, Applicants, Overview, Events, Audit Log, Link Check and Users. applicants see Dashboard, My Applications and Profile. guests get no tabs.
 - native browser controls (date picker, number spinners, select arrows, search clear, password reveal, checkbox) are hidden in every browser and replaced by custom ones. search bars are full width with a search button on the right. pages with filters put a Filter button on the right of the search row, which opens the filter panel. table columns holding status, buttons, numbers, scores, dates and short values are centered, text columns stay left.
 - stage board: pick an audition event, then a category of that event. every stage column has the same height and its cards scroll inside it. each category shows its stage chain with position and prev/next ids, then one column per stage. click a card for its action menu. drag a card, or focus it and press alt plus arrow up or down, to reorder. a stage can be moved earlier or later with its arrow buttons.
-- other pages: applicants table with search, filters, sorting, bulk actions and csv export, overview with quota progress and call back, events, audit log, link check, users, and a notifications bell.
+- other pages: applicants table with search, filters, sorting and csv export, overview with quota progress and call back, events, audit log, link check, users, and a notifications bell.
 
 ### applicant ui
 

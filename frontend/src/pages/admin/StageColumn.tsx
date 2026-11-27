@@ -15,8 +15,6 @@ interface StageColumnProps {
   version: number;
   status: Status | '';
   q: string;
-  selected: Set<number>;
-  onToggle: (id: number) => void;
   onOpen: (card: Card) => void;
   onReorder: (card_id: number, position: number) => void;
   onEdit: (stage: Stage) => void;
@@ -28,7 +26,7 @@ interface StageColumnProps {
 const PAGE_SIZE = 8;
 
 export function StageColumn(props: StageColumnProps) {
-  const { stage, status, q, selected, version } = props;
+  const { stage, status, q, version } = props;
   const [page, setPage] = useState(1);
   const [drag_id, setDragId] = useState<number | null>(null);
   const [over_id, setOverId] = useState<number | null>(null);
@@ -175,15 +173,6 @@ export function StageColumn(props: StageColumnProps) {
                       }}
                     >
                       <div className="card-row">
-                        <input
-                          type="checkbox"
-                          checked={selected.has(card.id)}
-                          onChange={() => props.onToggle(card.id)}
-                          aria-label={`Select ${card.name}`}
-                        />
-                        <span className="chain-pos grip" title="Drag to Reorder" aria-hidden="true">
-                          {card.position}
-                        </span>
                         <Avatar name={card.name} url={card.avatar_url} />
                         <button
                           type="button"
@@ -199,6 +188,9 @@ export function StageColumn(props: StageColumnProps) {
                         </button>
                         <StatusBadge status={card.status} />
                         <FlagMark flagged={card.is_flagged} />
+                        <span className="chain-pos grip" title="Drag to Reorder" aria-hidden="true">
+                          {card.position}
+                        </span>
                       </div>
                       <div className="card-sub">
                         <span>Score {format_score(card.score)}</span>

@@ -23,7 +23,6 @@ import {
   ScoreDialog,
   SlotDialog,
 } from './ApplicantDialogs';
-import { BulkMoveDialog, BulkRejectDialog } from './BulkDialogs';
 import { StageColumn } from './StageColumn';
 import { StageFormDialog } from './StageDialogs';
 
@@ -67,14 +66,12 @@ export function BoardPage() {
   const [status, setStatus] = useState<Status | ''>('');
   const [q_input, setQInput] = useState('');
   const q = use_debounced(q_input, 300);
-  const [selected, setSelected] = useState<Set<number>>(new Set());
   const [picked, setPicked] = useState<Picked | null>(null);
   const [dialog, setDialog] = useState<{ kind: DialogKind; picked: Picked } | null>(null);
   const [queue_stage, setQueueStage] = useState<Stage | null>(null);
   const [detail_id, setDetailId] = useState<number | null>(null);
   const [stage_form, setStageForm] = useState<{ stage?: Stage } | null>(null);
   const [stage_delete, setStageDelete] = useState<Stage | null>(null);
-  const [bulk, setBulk] = useState<'reject' | 'move' | null>(null);
 
   function refresh() {
     board.reload();
@@ -95,15 +92,6 @@ export function BoardPage() {
     }
   }
 
-  function toggle(id: number) {
-    setSelected((current) => {
-      const next = new Set(current);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  }
-
   function pick_action(key: string) {
     if (!picked) return;
     const { card } = picked;
@@ -117,18 +105,6 @@ export function BoardPage() {
   }
 
   const stages = board.data ?? [];
-  const selected_ids = [...selected];
-
-  async function bulk_simple(action: 'approve' | 'flag', flagged?: boolean) {
-    try {
-      const result = await admin_api.bulk({ ids: selected_ids, action, flagged });
-      setSelected(new Set());
-      done(`${result.processed} applicants updated`);
-    } catch (err) {
-      toast.push('error', err instanceof Error ? err.message : 'Something Went Wrong');
-    }
-  }
-
   function actions_for(card: Card): MenuAction[] {
     const withdrawn = card.status === 'withdrawn';
     return [
@@ -178,11 +154,9 @@ export function BoardPage() {
               onEvent={(value) => {
                 const first = catalog.categories.find((c) => String(c.event_id) === value);
                 setParams(first ? { event: value, category: String(first.id) } : { event: value });
-                setSelected(new Set());
               }}
               onCategory={(value) => {
                 setParams({ event: String(active_event), category: value });
-                setSelected(new Set());
               }}
             />
           </div>
@@ -237,8 +211,6 @@ export function BoardPage() {
                     version={version}
                     status={status}
                     q={q}
-                    selected={selected}
-                    onToggle={toggle}
                     onOpen={(card) => setPicked({ card, stage })}
                     onReorder={(card_id, position) =>
                       void run(() => admin_api.reorder(card_id, position), `Moved to Position ${position}`)
@@ -254,32 +226,6 @@ export function BoardPage() {
               </div>
             </>
           )}
-
-          {selected.size > 0 ? (
-            <div className="bulk-bar" role="region" aria-label="Bulk Actions">
-              <strong>{selected.size} Selected</strong>
-              <div className="btn-row">
-                <button type="button" className="btn btn-sm" onClick={() => void bulk_simple('approve')}>
-                  Approve
-                </button>
-                <button type="button" className="btn btn-sm btn-danger" onClick={() => setBulk('reject')}>
-                  Reject
-                </button>
-                <button type="button" className="btn btn-sm btn-quiet" onClick={() => setBulk('move')}>
-                  Move
-                </button>
-                <button type="button" className="btn btn-sm btn-quiet" onClick={() => void bulk_simple('flag', true)}>
-                  Flag
-                </button>
-                <button type="button" className="btn btn-sm btn-quiet" onClick={() => void bulk_simple('flag', false)}>
-                  Unflag
-                </button>
-                <button type="button" className="btn btn-sm btn-quiet" onClick={() => setSelected(new Set())}>
-                  Clear
-                </button>
-              </div>
-            </div>
-          ) : null}
         </>
       )}
 
@@ -363,28 +309,6 @@ export function BoardPage() {
             done('Stage Deleted');
           }}
           onClose={() => setStageDelete(null)}
-        />
-      ) : null}
-
-      {bulk === 'reject' ? (
-        <BulkRejectDialog
-          ids={selected_ids}
-          onClose={() => setBulk(null)}
-          onDone={(m) => {
-            setSelected(new Set());
-            done(m);
-          }}
-        />
-      ) : null}
-      {bulk === 'move' ? (
-        <BulkMoveDialog
-          ids={selected_ids}
-          stages={stages}
-          onClose={() => setBulk(null)}
-          onDone={(m) => {
-            setSelected(new Set());
-            done(m);
-          }}
         />
       ) : null}
     </main>
