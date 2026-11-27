@@ -13,6 +13,7 @@ import { EmptyState, ErrorState, SkeletonBlock } from '../../ui/States';
 import { useToast } from '../../ui/ToastProvider';
 import { ActionMenu, type MenuAction } from './ActionMenu';
 import { ApplicantDetailModal } from './ApplicantDetailModal';
+import { QueueView } from './QueueView';
 import {
   MessageDialog,
   MoveDialog,
@@ -69,6 +70,7 @@ export function BoardPage() {
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [picked, setPicked] = useState<Picked | null>(null);
   const [dialog, setDialog] = useState<{ kind: DialogKind; picked: Picked } | null>(null);
+  const [queue_stage, setQueueStage] = useState<Stage | null>(null);
   const [detail_id, setDetailId] = useState<number | null>(null);
   const [stage_form, setStageForm] = useState<{ stage?: Stage } | null>(null);
   const [stage_delete, setStageDelete] = useState<Stage | null>(null);
@@ -241,6 +243,7 @@ export function BoardPage() {
                     onReorder={(card_id, position) =>
                       void run(() => admin_api.reorder(card_id, position), `Moved to Position ${position}`)
                     }
+                    onQueue={setQueueStage}
                     onEdit={(s) => setStageForm({ stage: s })}
                     onDelete={setStageDelete}
                     onShift={(s, direction) =>
@@ -325,6 +328,15 @@ export function BoardPage() {
             />
           ) : null}
         </>
+      ) : null}
+
+      {queue_stage ? (
+        <QueueView
+          stage={queue_stage}
+          next_stage={stages.find((s) => s.id === queue_stage.next_id) ?? null}
+          onClose={() => setQueueStage(null)}
+          onChanged={refresh}
+        />
       ) : null}
 
       {detail_id !== null ? (

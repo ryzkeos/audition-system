@@ -66,10 +66,11 @@ export const admin_api = {
     api<{ applicant: AdminApplicant }>(`/admin/applicants/${id}/reject`, { method: 'POST', body: { reason } }),
   call_back: (id: number) => api<{ applicant: AdminApplicant }>(`/admin/applicants/${id}/callback`, { method: 'POST' }),
   score: (id: number, score: number) =>
-    api<{ applicant: AdminApplicant; auto_approved: boolean }>(`/admin/applicants/${id}/score`, {
+    api<{ applicant: AdminApplicant }>(`/admin/applicants/${id}/score`, {
       method: 'POST',
       body: { score },
     }),
+  advance: (id: number) => api<{ applicant: AdminApplicant }>(`/admin/applicants/${id}/advance`, { method: 'POST' }),
   flag: (id: number, flagged: boolean) =>
     api<{ applicant: AdminApplicant }>(`/admin/applicants/${id}/flag`, { method: 'POST', body: { flagged } }),
   slot: (id: number, slot: string | null) =>

@@ -1,19 +1,20 @@
 import type { ReactNode } from 'react';
 import type { Status } from '../api/types';
 import { STATUS_LABEL } from '../lib/format';
-import { Icon } from './Icon';
+import { Icon, type IconName } from './Icon';
 
-const STATUS_MARK: Record<Status, string> = {
-  pending: '...',
-  approved: 'ok',
-  rejected: 'x',
-  withdrawn: '-',
+const STATUS_ICON: Record<Status, IconName> = {
+  pending: 'clock',
+  approved: 'check',
+  rejected: 'close',
+  withdrawn: 'minus',
 };
 
 export function StatusBadge({ status }: { status: Status }) {
   return (
     <span className="badge" data-status={status}>
-      <span aria-hidden="true">{STATUS_MARK[status]}</span> {STATUS_LABEL[status]}
+      <Icon name={STATUS_ICON[status]} size={12} />
+      {STATUS_LABEL[status]}
     </span>
   );
 }
@@ -46,11 +47,11 @@ export function TableWrap({ children, label }: { children: ReactNode; label: str
   );
 }
 
-export function Avatar({ name, url }: { name: string; url: string | null }) {
-  const is_image = url !== null && /\.(jpg|png|webp)$/.test(url);
-  if (is_image) return <img className="avatar" src={url} alt="" loading="lazy" />;
+export function Avatar({ name, url, size = 'md' }: { name: string; url: string | null; size?: 'md' | 'lg' }) {
+  const cls = size === 'lg' ? 'avatar avatar-lg' : 'avatar';
+  if (url) return <img className={cls} src={url} alt="" loading="lazy" />;
   return (
-    <span className="avatar avatar-fallback" aria-hidden="true">
+    <span className={`${cls} avatar-fallback`} aria-hidden="true">
       {name.trim().charAt(0).toUpperCase() || '?'}
     </span>
   );
@@ -76,4 +77,18 @@ export function QuotaBar({ approved, quota }: { approved: number; quota: number 
       </span>
     </div>
   );
+}
+
+export function TalentMedia({ url, name }: { url: string | null; name: string }) {
+  if (!url) {
+    return (
+      <div className="queue-empty">
+        <Icon name="camera" size={32} />
+        <strong>No Talent Entry</strong>
+        <span className="muted">This Applicant Did Not Upload a Photo or Video</span>
+      </div>
+    );
+  }
+  if (/\.(mp4|webm)$/.test(url)) return <video key={url} src={url} controls preload="metadata" playsInline />;
+  return <img src={url} alt={`Talent Entry of ${name}`} />;
 }

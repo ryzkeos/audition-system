@@ -22,6 +22,7 @@ interface StageColumnProps {
   onEdit: (stage: Stage) => void;
   onDelete: (stage: Stage) => void;
   onShift: (stage: Stage, direction: -1 | 1) => void;
+  onQueue: (stage: Stage) => void;
 }
 
 const PAGE_SIZE = 8;
@@ -87,6 +88,15 @@ export function StageColumn(props: StageColumnProps) {
             </span>
           </h3>
           <div className="stage-tools">
+            <button
+              type="button"
+              className="btn btn-icon btn-sm"
+              aria-label={`Start Queue for ${stage.name}`}
+              title="Start Queue"
+              onClick={() => props.onQueue(stage)}
+            >
+              <Icon name="play" />
+            </button>
             <button
               type="button"
               className="btn btn-quiet btn-icon btn-sm"
@@ -174,7 +184,7 @@ export function StageColumn(props: StageColumnProps) {
                         <span className="chain-pos grip" title="Drag to Reorder" aria-hidden="true">
                           {card.position}
                         </span>
-                        <Avatar name={card.name} url={card.media_url} />
+                        <Avatar name={card.name} url={card.avatar_url} />
                         <button
                           type="button"
                           className="card-main"

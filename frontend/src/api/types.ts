@@ -43,6 +43,7 @@ export interface Card {
   name: string;
   talent: string;
   media_url: string | null;
+  avatar_url: string | null;
   reason: string | null;
   status: Status;
   reject_reason: string | null;
@@ -75,6 +76,10 @@ export interface AdminApplicant {
   audition_slot: string | null;
   created_at: string;
   email: string;
+  avatar_url: string | null;
+  phone: string | null;
+  birthdate: string | null;
+  gender: string | null;
   category_name: string;
   event_name: string;
   stage_name: string;
@@ -229,6 +234,7 @@ export interface Profile {
   phone: string | null;
   birthdate: string | null;
   gender: string | null;
+  avatar_url: string | null;
   age: number | null;
   created_at: string;
 }

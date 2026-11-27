@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from 'react';
 import { admin_api } from '../../api/admin';
-import { action_label, format_datetime, format_score } from '../../lib/format';
+import { action_label, format_datetime, format_score, title_case } from '../../lib/format';
 import { useAsync } from '../../lib/useAsync';
-import { Avatar, FlagMark, StatusBadge } from '../../ui/Bits';
+import { age_from } from '../../lib/age';
+import { Avatar, FlagMark, StatusBadge, TalentMedia } from '../../ui/Bits';
 import { TextAreaField } from '../../ui/Fields';
 import { Modal } from '../../ui/Modal';
 import { ErrorState, SkeletonBlock } from '../../ui/States';
@@ -47,21 +48,24 @@ export function ApplicantDetailModal({ id, onClose, onChanged }: { id: number; o
         <SkeletonBlock rows={4} />
       ) : (
         <>
-          <div className="stage-title">
-            <div className="stage-tools">
-              <Avatar name={applicant.name} url={applicant.media_url} />
+          <header className="detail-head">
+            <Avatar name={applicant.name} url={applicant.avatar_url} size="lg" />
+            <div className="detail-head-text">
+              <strong className="ellipsis" title={applicant.name}>
+                {applicant.name}
+              </strong>
+              <span className="muted ellipsis" title={applicant.talent}>
+                {applicant.talent}
+              </span>
+              <span className="muted ellipsis" title={`${applicant.event_name} / ${applicant.category_name} / ${applicant.stage_name}`}>
+                {applicant.event_name} / {applicant.category_name} / {applicant.stage_name}
+              </span>
+            </div>
+            <div className="queue-badges">
               <StatusBadge status={applicant.status} />
               <FlagMark flagged={applicant.is_flagged === 1} />
             </div>
-            <span className="muted ellipsis" title={`${applicant.event_name} / ${applicant.category_name} / ${applicant.stage_name}`}>
-              {applicant.event_name} / {applicant.category_name} / {applicant.stage_name}
-            </span>
-          </div>
-          {applicant.reason ? (
-            <p className="event-desc reason" tabIndex={0}>
-              {applicant.reason}
-            </p>
-          ) : null}
+          </header>
           <div className="tabs" role="tablist" aria-label="Applicant Sections">
             {TABS.map((t) => (
               <button
@@ -78,44 +82,60 @@ export function ApplicantDetailModal({ id, onClose, onChanged }: { id: number; o
           </div>
 
           {tab === 'details' ? (
-            <dl className="detail-grid">
-              <div>
-                <dt>Email</dt>
-                <dd>{applicant.email}</dd>
-              </div>
-              <div>
-                <dt>Talent</dt>
-                <dd>{applicant.talent}</dd>
-              </div>
-              <div>
-                <dt>Score</dt>
-                <dd>{format_score(applicant.score)}</dd>
-              </div>
-              <div>
-                <dt>Audition Slot</dt>
-                <dd>{format_datetime(applicant.audition_slot)}</dd>
-              </div>
-              <div>
-                <dt>Applied</dt>
-                <dd>{format_datetime(applicant.created_at)}</dd>
-              </div>
-              {applicant.reject_reason ? (
-                <div>
-                  <dt>Reject Reason</dt>
-                  <dd>{applicant.reject_reason}</dd>
+            <div className="queue-grid">
+              <section className="queue-media" aria-label="Talent Entry">
+                <h3>Talent Entry</h3>
+                <div className="queue-frame">
+                  <TalentMedia url={applicant.media_url} name={applicant.name} />
                 </div>
-              ) : null}
-              {applicant.media_url ? (
+                {applicant.reason ? (
+                  <div>
+                    <h3>Why They Want to Join</h3>
+                    <p className="event-desc reason" tabIndex={0}>
+                      {applicant.reason}
+                    </p>
+                  </div>
+                ) : null}
+              </section>
+              <dl className="detail-grid">
                 <div>
-                  <dt>Media</dt>
-                  <dd>
-                    <a href={applicant.media_url} target="_blank" rel="noreferrer">
-                      Open Uploaded File
-                    </a>
+                  <dt>Email</dt>
+                  <dd className="ellipsis" title={applicant.email}>
+                    {applicant.email}
                   </dd>
                 </div>
-              ) : null}
-            </dl>
+                <div>
+                  <dt>Phone</dt>
+                  <dd>{applicant.phone ?? 'Not Provided'}</dd>
+                </div>
+                <div>
+                  <dt>Age</dt>
+                  <dd>{applicant.birthdate ? (age_from(applicant.birthdate) ?? 'Not Provided') : 'Not Provided'}</dd>
+                </div>
+                <div>
+                  <dt>Gender</dt>
+                  <dd>{applicant.gender ? title_case(applicant.gender) : 'Not Provided'}</dd>
+                </div>
+                <div>
+                  <dt>Score</dt>
+                  <dd>{format_score(applicant.score)}</dd>
+                </div>
+                <div>
+                  <dt>Audition Slot</dt>
+                  <dd>{applicant.audition_slot ? format_datetime(applicant.audition_slot) : 'Not Scheduled'}</dd>
+                </div>
+                <div>
+                  <dt>Applied</dt>
+                  <dd>{format_datetime(applicant.created_at)}</dd>
+                </div>
+                {applicant.reject_reason ? (
+                  <div>
+                    <dt>Reject Reason</dt>
+                    <dd>{applicant.reject_reason}</dd>
+                  </div>
+                ) : null}
+              </dl>
+            </div>
           ) : null}
 
           {tab === 'notes' || tab === 'messages' ? (

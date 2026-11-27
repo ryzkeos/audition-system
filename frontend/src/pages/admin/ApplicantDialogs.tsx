@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { admin_api } from '../../api/admin';
 import { useAsync } from '../../lib/useAsync';
 import { useCatalog } from '../../lib/useCatalog';
+import { DateTimeField } from '../../ui/DateTimeField';
 import { FloatField } from '../../ui/FloatField';
 import { SelectField, TextAreaField } from '../../ui/Fields';
 import { FormDialog } from '../../ui/FormDialog';
@@ -49,8 +50,8 @@ export function ScoreDialog({ target, onClose, onDone }: DialogProps) {
         if (score.trim() === '' || !Number.isInteger(value) || value < 0 || value > 100) {
           throw new Error('Score Must Be a Whole Number From 0 to 100');
         }
-        const result = await admin_api.score(target.id, value);
-        onDone(result.auto_approved ? `Score Saved, ${target.name} Was Auto Approved` : 'Score Saved');
+        await admin_api.score(target.id, value);
+        onDone('Score Saved');
       }}
     >
       <FloatField label="Score (0 to 100)" inputMode="numeric" value={score} onChange={(e) => setScore(e.target.value)} />
@@ -70,7 +71,7 @@ export function SlotDialog({ target, onClose, onDone }: DialogProps) {
         onDone(slot === '' ? 'Slot Cleared' : 'Slot Scheduled');
       }}
     >
-      <FloatField label="Date and Time" type="datetime-local" value={slot} onChange={(e) => setSlot(e.target.value)} />
+      <DateTimeField label="Audition" value={slot} onChange={setSlot} />
       <p className="muted">Leave Empty to Clear the Slot.</p>
     </FormDialog>
   );
