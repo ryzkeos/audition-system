@@ -185,10 +185,10 @@ export function QueueView({ stage, next_stage, onClose, onChanged }: QueueViewPr
                     <span className="muted ellipsis" title={applicant.talent}>
                       {applicant.talent}
                     </span>
-                    <div className="queue-badges">
-                      <StatusBadge status={applicant.status} />
-                      <FlagMark flagged={applicant.is_flagged === 1} />
-                    </div>
+                  </div>
+                  <div className="queue-badges">
+                    <StatusBadge status={applicant.status} />
+                    <FlagMark flagged={applicant.is_flagged === 1} />
                   </div>
                 </div>
 

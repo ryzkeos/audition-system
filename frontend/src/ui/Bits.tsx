@@ -47,8 +47,8 @@ export function TableWrap({ children, label }: { children: ReactNode; label: str
   );
 }
 
-export function Avatar({ name, url, size = 'md' }: { name: string; url: string | null; size?: 'md' | 'lg' }) {
-  const cls = size === 'lg' ? 'avatar avatar-lg' : 'avatar';
+export function Avatar({ name, url, size = 'md' }: { name: string; url: string | null; size?: 'md' | 'lg' | 'xl' }) {
+  const cls = size === 'md' ? 'avatar' : `avatar avatar-${size}`;
   if (url) return <img className={cls} src={url} alt="" loading="lazy" />;
   return (
     <span className={`${cls} avatar-fallback`} aria-hidden="true">

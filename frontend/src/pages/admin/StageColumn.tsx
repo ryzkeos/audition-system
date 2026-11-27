@@ -197,10 +197,10 @@ export function StageColumn(props: StageColumnProps) {
                           <strong>{card.name}</strong>
                           <span className="muted">{card.talent}</span>
                         </button>
+                        <StatusBadge status={card.status} />
                         <FlagMark flagged={card.is_flagged} />
                       </div>
                       <div className="card-sub">
-                        <StatusBadge status={card.status} />
                         <span>Score {format_score(card.score)}</span>
                         {card.audition_slot ? <span>{format_datetime(card.audition_slot)}</span> : null}
                       </div>
