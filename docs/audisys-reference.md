@@ -74,14 +74,15 @@ all routes need a login except signup, login, `/api/health` and `/api/config`. a
 | events | `GET/POST /api/admin/events`, `PATCH /events/:id`, `POST /events/:id/open`, `/close` |
 | categories | `GET /api/admin/categories`, `POST /events/:id/categories`, `PATCH /categories/:id`, `GET /categories/:id/board` |
 | stages | `POST /categories/:id/stages`, `PATCH`, `DELETE /stages/:id`, `POST /stages/:id/reorder`, `GET /stages/:id/applicants` |
-| applicants | `GET /applicants` (search, filter, sort), `GET /applicants/:id`, then `approve`, `reject`, `callback`, `score`, `flag`, `slot`, `move`, `reorder`, and `POST /applicants/bulk` |
+| applicants | `GET /applicants` (search, filter, sort), `GET /applicants/:id`, then `approve`, `reject`, `callback`, `score`, `flag`, `slot`, `advance`, `move`, `reorder`, and `POST /applicants/bulk` |
 | notes and messages | `/applicants/:id/notes` (admin only), `/applicants/:id/messages` |
 | reports | `GET /overview`, `GET /export/applicants.csv`, `GET /export/overview.csv`, `GET /audit`, `GET /link-check` |
 | user | `GET /api/events/open`, `GET/POST /api/applications`, `POST /applications/:id/withdraw`, `/applications/:id/messages` |
 | notifications | `GET /api/notifications`, `POST /notifications/:id/read`, `POST /notifications/read-all` |
+| profile picture | `PUT /api/profile/avatar` (an uploaded jpeg, png or webp, or null to remove) |
 | media | `POST /api/uploads` (raw body: jpeg, png, webp, mp4, webm, size limited), `GET /api/media/:name` |
 
-scoring: saving a score auto approves a pending applicant when the score is at or above the stage `pass_score` and the stage still has quota room. that writes an `applicant.approve.auto` audit entry. admins can still approve or reject by hand when a stage is full.
+queue flow: the play button on a stage opens its queue, one applicant at a time with their talent entry (photo or video) and details. steps are approve, schedule the physical audition, score on or after the audition date, then advance to the next stage. scoring needs an approved applicant with a scheduled slot that has been reached, and advance needs a score at or above the stage `pass_score`. an advanced applicant starts the next stage as pending with no score or slot.
 
 ### home
 
@@ -92,7 +93,7 @@ scoring: saving a score auto approves a pending applicant when the score is at o
 - sign in as the seeded admin and you land on `/admin/board`.
 - the header has the logo on the left and the bell, theme toggle and a profile menu (circle, name, chevron) on the right. the menu holds Home, Profile and Log Out. guests see Log In and Sign Up.
 - the navigation tabs sit below the header and span the full width, scrolling sideways on narrow screens. admins see Stage Board, Applicants, Overview, Events, Audit Log, Link Check and Users. applicants see Dashboard, My Applications and Profile. guests get no tabs.
-- search bars are full width with a search button on the right. pages with filters put a Filter button on the right of the search row, which opens the filter panel. table columns holding status, buttons, numbers, scores, dates and short values are centered, text columns stay left.
+- native browser controls (date picker, number spinners, select arrows, search clear, password reveal, checkbox) are hidden in every browser and replaced by custom ones. search bars are full width with a search button on the right. pages with filters put a Filter button on the right of the search row, which opens the filter panel. table columns holding status, buttons, numbers, scores, dates and short values are centered, text columns stay left.
 - stage board: pick an audition event, then a category of that event. every stage column has the same height and its cards scroll inside it. each category shows its stage chain with position and prev/next ids, then one column per stage. click a card for its action menu. drag a card, or focus it and press alt plus arrow up or down, to reorder. a stage can be moved earlier or later with its arrow buttons.
 - other pages: applicants table with search, filters, sorting, bulk actions and csv export, overview with quota progress and call back, events, audit log, link check, users, and a notifications bell.
 
@@ -103,7 +104,8 @@ scoring: saving a score auto approves a pending applicant when the score is at o
 - signup (`/signup`) saves full name, email, optional phone, birthdate (age is worked out from it), gender and a re-entered password. password fields have a help button and an eye button. `POST /api/auth/signup` needs all of these, `GET /api/auth/me` also returns the full name.
 - events have an optional description (up to 600 characters). the dashboard shows it under the dates in a three line box that scrolls, and every event card has the same height with its category tags stretched to the full width.
 - profile (`/profile`, any signed in user): edit email, full name, phone, birthdate and gender, and change their password with the current one. `GET/PUT /api/profile`, `PUT /api/profile/password`.
-- apply (`/apply?event=ID`, opened from Apply Now on that event): pick a category of that event, enter name, talent and why you would like to join (required, up to 500 characters), and optionally attach one photo or video (jpeg, png, webp, mp4, webm, up to the upload limit). the form is only usable while an event is open, and you can hold one active application per category.
+- apply (`/apply?event=ID`, opened from Apply Now on that event): pick a category of that event, enter name, talent and why you would like to join (required, up to 500 characters), and optionally attach a talent entry, one photo or video the judges see in the queue (jpeg, png, webp, mp4, webm, up to the upload limit). the form is only usable while an event is open, and you can hold one active application per category.
+- profile: details, a profile picture (jpeg, png or webp) shown in place of the initial circle everywhere, and password change.
 - my applications: status, stage, score, audition slot and rejection reason, a message thread with the judges, and withdraw. a withdrawn application frees the category for a new one.
 - the notifications bell shows status changes and messages.
 
