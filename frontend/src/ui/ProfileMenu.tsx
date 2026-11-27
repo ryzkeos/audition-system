@@ -48,9 +48,13 @@ export function ProfileMenu() {
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
       >
-        <span className="user-avatar" aria-hidden="true">
-          {initial}
-        </span>
+        {user.avatar_url ? (
+          <img className="user-avatar" src={user.avatar_url} alt="" />
+        ) : (
+          <span className="user-avatar" aria-hidden="true">
+            {initial}
+          </span>
+        )}
         <span className="profile-name ellipsis">{name}</span>
         <span className="profile-chevron" data-open={open}>
           <Icon name="chevron-down" size={16} />

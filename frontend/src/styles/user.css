@@ -238,3 +238,13 @@ a.btn {
   width: 100%;
   margin: 0;
 }
+
+.photo-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.photo-row p {
+  margin: 0;
+}

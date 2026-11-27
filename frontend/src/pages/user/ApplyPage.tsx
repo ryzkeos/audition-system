@@ -241,8 +241,8 @@ export function ApplyPage() {
               <span className="dropzone-icon">
                 <Icon name="upload" size={26} />
               </span>
-              <strong>Add Photo or Video</strong>
-              <span className="muted">Click or Drop a File Here. Optional, Up to {MAX_UPLOAD_MB} MB</span>
+              <strong>Add Your Talent Entry</strong>
+              <span className="muted">Show the Judges Your Talent. Click or Drop a File, Optional, Up to {MAX_UPLOAD_MB} MB</span>
               <span className="muted">JPEG, PNG, WebP, MP4 or WebM</span>
             </button>
           )}

@@ -41,6 +41,8 @@ export const user_api = {
     gender: string | null;
   }) =>
     api<{ profile: Profile }>('/profile', { method: 'PUT', body: input }).then((r) => r.profile),
+  set_avatar: (avatar_url: string | null) =>
+    api<{ profile: Profile }>('/profile/avatar', { method: 'PUT', body: { avatar_url } }).then((r) => r.profile),
   change_password: (current_password: string, new_password: string) =>
     api<{ ok: boolean }>('/profile/password', { method: 'PUT', body: { current_password, new_password } }),
   applications: () => api<{ applications: UserApplication[] }>('/applications'),

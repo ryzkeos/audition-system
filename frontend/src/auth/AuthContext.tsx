@@ -6,6 +6,7 @@ export interface User {
   email: string;
   role: 'admin' | 'user';
   full_name: string | null;
+  avatar_url: string | null;
 }
 
 export interface SignupInput {

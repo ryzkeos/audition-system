@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { UserApplication } from '../../api/types';
 import { user_api } from '../../api/user';
+import { useAuth } from '../../auth/AuthContext';
 import { format_datetime, format_score } from '../../lib/format';
 import { useAsync } from '../../lib/useAsync';
 import { Avatar, StatusBadge } from '../../ui/Bits';
@@ -12,10 +13,12 @@ import { MessagesDialog } from './MessagesDialog';
 
 function ApplicationCard({
   app,
+  avatar_url,
   onMessages,
   onWithdraw,
 }: {
   app: UserApplication;
+  avatar_url: string | null;
   onMessages: (a: UserApplication) => void;
   onWithdraw: (a: UserApplication) => void;
 }) {
@@ -23,7 +26,7 @@ function ApplicationCard({
   return (
     <li className="app-card">
       <div className="app-card-head">
-        <Avatar name={app.name} url={app.media_url} />
+        <Avatar name={app.name} url={avatar_url} />
         <div className="app-card-title">
           <strong>{app.name}</strong>
           <span className="muted ellipsis" title={`${app.event_name}, ${app.category_name}, ${app.talent}`}>
@@ -85,6 +88,7 @@ function ApplicationCard({
 
 export function MyApplicationsPage() {
   const toast = useToast();
+  const { user } = useAuth();
   const list = useAsync(() => user_api.applications(), []);
   const [thread, setThread] = useState<UserApplication | null>(null);
   const [leaving, setLeaving] = useState<UserApplication | null>(null);
@@ -114,7 +118,7 @@ export function MyApplicationsPage() {
       ) : (
         <ul className="app-list">
           {list.data.applications.map((a) => (
-            <ApplicationCard key={a.id} app={a} onMessages={setThread} onWithdraw={setLeaving} />
+            <ApplicationCard key={a.id} app={a} avatar_url={user?.avatar_url ?? null} onMessages={setThread} onWithdraw={setLeaving} />
           ))}
         </ul>
       )}

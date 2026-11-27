@@ -1,12 +1,14 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ApiError } from '../../api/client';
-import { user_api } from '../../api/user';
+import { MAX_UPLOAD_MB, user_api } from '../../api/user';
 import { useAuth } from '../../auth/AuthContext';
 import { useAsync } from '../../lib/useAsync';
 import { age_from, GENDER_OPTIONS } from '../../lib/age';
+import { Avatar } from '../../ui/Bits';
 import { DateField } from '../../ui/DateField';
 import { SelectField } from '../../ui/Fields';
 import { FloatField } from '../../ui/FloatField';
+import { Icon } from '../../ui/Icon';
 import { PasswordField } from '../../ui/PasswordField';
 import { ErrorState, SkeletonBlock } from '../../ui/States';
 import { useToast } from '../../ui/ToastProvider';
@@ -18,6 +20,8 @@ function field_errors(err: unknown, fallback: Errors = {}): Errors {
   return { ...fallback, form: err instanceof Error ? err.message : 'Something Went Wrong, Please Try Again' };
 }
 
+const AVATAR_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+
 export function ProfilePage() {
   const toast = useToast();
   const { user, update_user } = useAuth();
@@ -28,6 +32,9 @@ export function ProfilePage() {
   const [birthdate, setBirthdate] = useState('');
   const [gender, setGender] = useState('');
   const [errors, setErrors] = useState<Errors>({});
+  const [photo_busy, setPhotoBusy] = useState(false);
+  const [photo_error, setPhotoError] = useState<string | null>(null);
+  const picker = useRef<HTMLInputElement | null>(null);
   const [busy, setBusy] = useState(false);
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
@@ -71,6 +78,33 @@ export function ProfilePage() {
     }
   }
 
+  async function save_photo(file: File | null) {
+    if (photo_busy) return;
+    setPhotoError(null);
+    if (file) {
+      if (!AVATAR_TYPES.includes(file.type)) {
+        setPhotoError('Choose a JPEG, PNG or WebP Image');
+        return;
+      }
+      if (file.size > MAX_UPLOAD_MB * 1024 * 1024) {
+        setPhotoError(`File Is Too Large, the Limit Is ${MAX_UPLOAD_MB} MB`);
+        return;
+      }
+    }
+    setPhotoBusy(true);
+    try {
+      const url = file ? await user_api.upload(file) : null;
+      const saved = await user_api.set_avatar(url);
+      if (user) update_user({ ...user, avatar_url: saved.avatar_url });
+      profile.set_data(saved);
+      toast.push('success', file ? 'Profile Picture Updated' : 'Profile Picture Removed');
+    } catch (err) {
+      setPhotoError(err instanceof Error ? err.message : 'Something Went Wrong, Please Try Again');
+    } finally {
+      setPhotoBusy(false);
+    }
+  }
+
   async function change_password(event: FormEvent) {
     event.preventDefault();
     if (pw_busy) return;
@@ -105,6 +139,38 @@ export function ProfilePage() {
         <SkeletonBlock rows={4} height="3.25rem" />
       ) : (
         <div className="profile-grid">
+          <section className="card form photo-card" aria-label="Profile Picture">
+            <h2 className="ellipsis">Profile Picture</h2>
+            <div className="photo-row">
+              <Avatar name={profile.data.full_name ?? profile.data.email} url={profile.data.avatar_url} size="lg" />
+              <p className="muted">This Picture Appears Beside Your Name Across the Site. Your Talent Entry Is Uploaded Separately When You Apply.</p>
+            </div>
+            <input
+              ref={picker}
+              type="file"
+              hidden
+              accept={AVATAR_TYPES.join(',')}
+              onChange={(e) => {
+                void save_photo(e.target.files?.[0] ?? null);
+                e.target.value = '';
+              }}
+            />
+            {photo_error ? (
+              <p className="field-error" role="alert">
+                {photo_error}
+              </p>
+            ) : null}
+            <div className="btn-row">
+              <button type="button" className="btn" disabled={photo_busy} onClick={() => picker.current?.click()}>
+                <Icon name="camera" /> {photo_busy ? 'Uploading' : profile.data.avatar_url ? 'Change Picture' : 'Upload Picture'}
+              </button>
+              {profile.data.avatar_url ? (
+                <button type="button" className="btn btn-quiet" disabled={photo_busy} onClick={() => void save_photo(null)}>
+                  Remove
+                </button>
+              ) : null}
+            </div>
+          </section>
           <form className="card form" onSubmit={save} noValidate aria-label="Your Details">
             <h2 className="ellipsis">Your Details</h2>
             {errors.form ? (
