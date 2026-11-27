@@ -138,12 +138,22 @@ export function ProfilePage() {
       ) : !profile.data ? (
         <SkeletonBlock rows={4} height="3.25rem" />
       ) : (
-        <div className="profile-grid">
-          <section className="card form photo-card" aria-label="Profile Picture">
-            <h2 className="ellipsis">Profile Picture</h2>
-            <div className="photo-row">
-              <Avatar name={profile.data.full_name ?? profile.data.email} url={profile.data.avatar_url} size="lg" />
-              <p className="muted">This Picture Appears Beside Your Name Across the Site. Your Talent Entry Is Uploaded Separately When You Apply.</p>
+        <div className="profile-page">
+          <section className="card profile-hero" aria-label="Profile Picture">
+            <Avatar name={profile.data.full_name ?? profile.data.email} url={profile.data.avatar_url} size="xl" />
+            <div className="profile-hero-text">
+              <h2 className="ellipsis" title={profile.data.full_name ?? profile.data.email}>
+                {profile.data.full_name ?? 'Your Name'}
+              </h2>
+              <span className="muted ellipsis" title={profile.data.email}>
+                {profile.data.email}
+              </span>
+              <span className="muted">Your Picture Shows Beside Your Name Across the Site. Your Talent Entry Is Uploaded Separately When You Apply.</span>
+              {photo_error ? (
+                <p className="field-error" role="alert">
+                  {photo_error}
+                </p>
+              ) : null}
             </div>
             <input
               ref={picker}
@@ -155,12 +165,7 @@ export function ProfilePage() {
                 e.target.value = '';
               }}
             />
-            {photo_error ? (
-              <p className="field-error" role="alert">
-                {photo_error}
-              </p>
-            ) : null}
-            <div className="btn-row">
+            <div className="btn-row profile-hero-actions">
               <button type="button" className="btn" disabled={photo_busy} onClick={() => picker.current?.click()}>
                 <Icon name="camera" /> {photo_busy ? 'Uploading' : profile.data.avatar_url ? 'Change Picture' : 'Upload Picture'}
               </button>
@@ -171,6 +176,7 @@ export function ProfilePage() {
               ) : null}
             </div>
           </section>
+          <div className="profile-grid">
           <form className="card form" onSubmit={save} noValidate aria-label="Your Details">
             <h2 className="ellipsis">Your Details</h2>
             {errors.form ? (
@@ -224,6 +230,7 @@ export function ProfilePage() {
               {pw_busy ? 'Saving' : 'Change Password'}
             </button>
           </form>
+          </div>
         </div>
       )}
     </main>
