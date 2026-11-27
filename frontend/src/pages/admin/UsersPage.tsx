@@ -33,9 +33,7 @@ export function UsersPage() {
                 <th>Email</th>
                 <th className="c">Role</th>
                 <th className="c">Joined</th>
-                <th className="act">
-                  <span className="sr-only">Actions</span>
-                </th>
+                <th className="act">Actions</th>
               </tr>
             </thead>
             <tbody>

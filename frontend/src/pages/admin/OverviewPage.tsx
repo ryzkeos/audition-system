@@ -225,9 +225,7 @@ export function OverviewPage() {
                     <th className="c">Status</th>
                     {tab === 'rejected' ? <th>Reason</th> : <th className="c">Updated</th>}
                     {tab === 'rejected' ? (
-                      <th className="act">
-                        <span className="sr-only">Call Back</span>
-                      </th>
+                      <th className="act">Actions</th>
                     ) : null}
                   </tr>
                 </thead>
