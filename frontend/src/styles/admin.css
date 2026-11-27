@@ -629,9 +629,48 @@
 
 .card-row {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
   align-items: center;
   gap: var(--space-2);
+}
+
+.card-approve {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.card-state,
+.card-meta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+}
+
+.card-meta {
+  justify-content: flex-end;
+}
+
+.app-card {
+  container-type: inline-size;
+}
+
+@container (max-width: 22rem) {
+  .card-approve {
+    justify-content: center;
+    width: 2.25rem;
+    padding: 0;
+  }
+
+  .card-approve-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
 }
 
 .card-sub {

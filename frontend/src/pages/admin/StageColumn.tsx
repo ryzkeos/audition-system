@@ -16,6 +16,7 @@ interface StageColumnProps {
   status: Status | '';
   q: string;
   onOpen: (card: Card) => void;
+  onApprove: (card: Card) => void;
   onReorder: (card_id: number, position: number) => void;
   onEdit: (stage: Stage) => void;
   onDelete: (stage: Stage) => void;
@@ -186,15 +187,30 @@ export function StageColumn(props: StageColumnProps) {
                           <strong>{card.name}</strong>
                           <span className="muted">{card.talent}</span>
                         </button>
-                        <StatusBadge status={card.status} />
-                        <FlagMark flagged={card.is_flagged} />
+                        <button
+                          type="button"
+                          className="btn btn-sm card-approve"
+                          aria-label={`Approve ${card.name}`}
+                          title="Approve"
+                          disabled={card.status === 'approved' || card.status === 'withdrawn'}
+                          onClick={() => props.onApprove(card)}
+                        >
+                          <Icon name="check" size={16} />
+                          <span className="card-approve-text">Approve</span>
+                        </button>
                         <span className="chain-pos grip" title="Drag to Reorder" aria-hidden="true">
                           {card.position}
                         </span>
                       </div>
                       <div className="card-sub">
-                        <span>Score {format_score(card.score)}</span>
-                        {card.audition_slot ? <span>{format_datetime(card.audition_slot)}</span> : null}
+                        <span className="card-state">
+                          <StatusBadge status={card.status} />
+                          <FlagMark flagged={card.is_flagged} />
+                        </span>
+                        <span className="card-meta">
+                          <span>Score {format_score(card.score)}</span>
+                          {card.audition_slot ? <span>{format_datetime(card.audition_slot)}</span> : null}
+                        </span>
                       </div>
                     </div>
                   </li>

@@ -212,6 +212,7 @@ export function BoardPage() {
                     status={status}
                     q={q}
                     onOpen={(card) => setPicked({ card, stage })}
+                    onApprove={(card) => void run(() => admin_api.approve(card.id), `${card.name} approved`)}
                     onReorder={(card_id, position) =>
                       void run(() => admin_api.reorder(card_id, position), `Moved to Position ${position}`)
                     }
