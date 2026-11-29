@@ -140,7 +140,9 @@ export function ProfilePage() {
       ) : (
         <div className="profile-page">
           <section className="card profile-hero" aria-label="Profile Picture">
-            <Avatar name={profile.data.full_name ?? profile.data.email} url={profile.data.avatar_url} size="xl" />
+            <div className="profile-photo">
+              <Avatar name={profile.data.full_name ?? profile.data.email} url={profile.data.avatar_url} size="xl" />
+            </div>
             <div className="profile-hero-text">
               <h2 className="ellipsis" title={profile.data.full_name ?? profile.data.email}>
                 {profile.data.full_name ?? 'Your Name'}
@@ -148,7 +150,9 @@ export function ProfilePage() {
               <span className="muted ellipsis" title={profile.data.email}>
                 {profile.data.email}
               </span>
-              <span className="muted">Your Picture Shows Beside Your Name Across the Site. Your Talent Entry Is Uploaded Separately When You Apply.</span>
+              <span className="muted profile-hint">
+                JPEG, PNG or WebP up to {MAX_UPLOAD_MB} MB. Shows Beside Your Name Across the Site. Your Talent Entry Is Uploaded Separately When You Apply.
+              </span>
               {photo_error ? (
                 <p className="field-error" role="alert">
                   {photo_error}
@@ -167,7 +171,7 @@ export function ProfilePage() {
             />
             <div className="btn-row profile-hero-actions">
               <button type="button" className="btn" disabled={photo_busy} onClick={() => picker.current?.click()}>
-                <Icon name="camera" /> {photo_busy ? 'Uploading' : profile.data.avatar_url ? 'Change Picture' : 'Upload Picture'}
+                <Icon name="camera" size={16} /> {photo_busy ? 'Uploading' : profile.data.avatar_url ? 'Change Picture' : 'Upload Picture'}
               </button>
               {profile.data.avatar_url ? (
                 <button type="button" className="btn btn-quiet" disabled={photo_busy} onClick={() => void save_photo(null)}>
