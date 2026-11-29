@@ -1,6 +1,6 @@
 {
   "name": "audition-system-backend",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -10,7 +10,8 @@
     "dev": "tsx watch src/server.ts",
     "start": "tsx src/server.ts",
     "seed": "tsx src/seed.ts",
-    "seed:demo": "tsx src/seed.ts --demo",
+    "seed:reset": "tsx src/seed.ts --reset",
+    "seed:info": "tsx src/seed.ts --info",
     "test": "node --import tsx --test test/*.test.ts",
     "typecheck": "tsc --noEmit"
   },

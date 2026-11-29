@@ -26,6 +26,7 @@ export const config = {
   cookieName: 'audition_sid',
   cookieSecure: process.env.COOKIE_SECURE === 'true',
   passwordResetEnabled: process.env.PASSWORD_RESET_ENABLED === 'true',
-  seedAdminEmail: (process.env.SEED_ADMIN_EMAIL ?? 'admin@audition.local').trim().toLowerCase(),
-  seedAdminPassword: process.env.SEED_ADMIN_PASSWORD ?? '',
+  seedAdminEmail: (process.env.SEED_ADMIN_EMAIL ?? 'admin@local.com').trim().toLowerCase(),
+  seedAdminPassword: process.env.SEED_ADMIN_PASSWORD ?? 'admin777',
+  seedAdminName: (process.env.SEED_ADMIN_NAME ?? 'John Ruenz').trim(),
 };

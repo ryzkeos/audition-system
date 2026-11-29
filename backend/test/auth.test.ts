@@ -156,30 +156,42 @@ describe('validation', () => {
 });
 
 describe('seed', () => {
-  it('refuses the placeholder password', async () => {
+  it('rejects a short admin password', async () => {
     const db = make_db();
-    await assert.rejects(
-      run_seed(db, { admin_email: 'a@test.local', admin_password: 'change_me_before_seeding', demo: false }),
-    );
+    await assert.rejects(run_seed(db, { admin_email: 'a@test.local', admin_password: 'short', admin_name: 'A' }));
   });
 
   it('creates the first admin once and is safe to rerun', async () => {
     const db = make_db();
-    const options = { admin_email: 'root@test.local', admin_password: 'a real password', demo: true };
+    const options = { admin_email: 'root@test.local', admin_password: 'a real password', admin_name: 'Root Admin' };
     assert.equal((await run_seed(db, options)).admin_created, true);
     assert.equal((await run_seed(db, options)).admin_created, false);
-    const rows = db.prepare('SELECT role FROM users').all() as Array<{ role: string }>;
-    assert.deepEqual(rows.map((r) => r.role), ['admin']);
-    const categories = db.prepare('SELECT id FROM talent_category').all() as Array<{ id: number }>;
-    assert.equal(categories.length, 2);
-    for (const category of categories) {
-      assert.deepEqual(
-        to_array(db, 'stage', category.id).map((s) => s.name),
-        ['round a', 'round b', 'round c'],
-      );
-    }
+    const rows = db.prepare('SELECT role, full_name FROM users').all() as Array<{ role: string; full_name: string }>;
+    assert.deepEqual(rows.map((r) => [r.role, r.full_name]), [['admin', 'Root Admin']]);
+    assert.equal((db.prepare('SELECT COUNT(*) AS n FROM audition_event').get() as { n: number }).n, 0);
+  });
+
+  it('loads mockup information, can be wiped, and keeps the lists valid', async () => {
+    const { seed_mockup } = await import('../src/mockup');
+    const { reset_data } = await import('../src/seed');
+    const { mkdtempSync, readdirSync } = await import('node:fs');
+    const { tmpdir } = await import('node:os');
+    const { join } = await import('node:path');
+    const dir = mkdtempSync(join(tmpdir(), 'seed-'));
+    const db = make_db();
+    await run_seed(db, { admin_email: 'root@test.local', admin_password: 'a real password', admin_name: 'Root' });
+    const loaded = await seed_mockup(db, dir);
+    assert.ok(loaded && loaded.events === 3 && loaded.applications > 10);
+    assert.equal(await seed_mockup(db, dir), null);
     assert.ok(verify_links(db).ok);
-    assert.equal((db.prepare('SELECT COUNT(*) AS n FROM audition_event').get() as { n: number }).n, 1);
+    assert.ok(readdirSync(dir).length > 10);
+    const statuses = db.prepare('SELECT DISTINCT status FROM applicant').all() as Array<{ status: string }>;
+    assert.deepEqual(statuses.map((r) => r.status).sort(), ['approved', 'pending', 'rejected', 'withdrawn']);
+    const wiped = reset_data(db, dir);
+    assert.ok(wiped.files > 10);
+    assert.equal((db.prepare('SELECT COUNT(*) AS n FROM users').get() as { n: number }).n, 0);
+    assert.equal((db.prepare('SELECT COUNT(*) AS n FROM applicant').get() as { n: number }).n, 0);
+    assert.equal(readdirSync(dir).length, 0);
   });
 });
 

@@ -1,90 +1,107 @@
+import { readdirSync, rmSync } from 'node:fs';
+import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { hash_password } from './auth/password';
 import { config } from './config';
 import { open_db, transaction, type Db } from './db';
-import { insert_tail } from './linked_list';
+import { valid_email, valid_password } from './validate';
 
 export interface SeedOptions {
   admin_email: string;
   admin_password: string;
-  demo: boolean;
+  admin_name: string;
 }
 
-const PLACEHOLDER_PASSWORD = 'change_me_before_seeding';
-
 export async function run_seed(db: Db, options: SeedOptions): Promise<{ admin_created: boolean }> {
-  if (options.admin_password.length < 8 || options.admin_password === PLACEHOLDER_PASSWORD) {
-    throw new Error('set SEED_ADMIN_PASSWORD in .env to a real password of at least 8 characters');
-  }
-  const hash = await hash_password(options.admin_password);
+  const email = valid_email(options.admin_email);
+  const hash = await hash_password(valid_password(options.admin_password));
 
   return transaction(db, () => {
-    const existing = db
-      .prepare('SELECT id FROM users WHERE email = ?')
-      .get(options.admin_email) as unknown as { id: number } | undefined;
-    let admin_created = false;
+    const existing = db.prepare('SELECT id FROM users WHERE email = ?').get(email) as unknown as
+      | { id: number }
+      | undefined;
     if (existing) {
-      db.prepare("UPDATE users SET role = 'admin' WHERE id = ?").run(existing.id);
-    } else {
-      db.prepare("INSERT INTO users (email, password_hash, role) VALUES (?, ?, 'admin')").run(
-        options.admin_email,
-        hash,
+      db.prepare("UPDATE users SET role = 'admin', full_name = COALESCE(full_name, ?) WHERE id = ?").run(
+        options.admin_name,
+        existing.id,
       );
-      admin_created = true;
+      return { admin_created: false };
     }
-
-    if (options.demo) {
-      const has_event = db.prepare('SELECT id FROM audition_event LIMIT 1').get();
-      if (!has_event) seed_demo(db);
-    }
-    return { admin_created };
+    db.prepare("INSERT INTO users (email, password_hash, role, full_name) VALUES (?, ?, 'admin', ?)").run(
+      email,
+      hash,
+      options.admin_name,
+    );
+    return { admin_created: true };
   });
 }
 
-function seed_demo(db: Db): void {
-  const event = db
-    .prepare(
-      `INSERT INTO audition_event (name, open_date, close_date, description, is_active)
-       VALUES ('demo audition', date('now'), date('now', '+30 days'), 'A sample audition for trying out the system.', 1)`,
-    )
-    .run();
-  const event_id = Number(event.lastInsertRowid);
-  for (const category of ['singing', 'dancing']) {
-    const row = db
-      .prepare('INSERT INTO talent_category (event_id, name) VALUES (?, ?)')
-      .run(event_id, category);
-    const category_id = Number(row.lastInsertRowid);
-    for (const [name, quota, pass_score] of [
-      ['round a', 5, 80],
-      ['round b', 3, 85],
-      ['round c', 2, 90],
-    ] as const) {
-      const stage = db
-        .prepare('INSERT INTO stage (category_id, name, quota, pass_score) VALUES (?, ?, ?, ?)')
-        .run(category_id, name, quota, pass_score);
-      insert_tail(db, 'stage', category_id, Number(stage.lastInsertRowid));
-    }
+export function reset_data(db: Db, upload_dir: string): { tables: number; files: number } {
+  const tables = db
+    .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'")
+    .all() as unknown as Array<{ name: string }>;
+  db.exec('PRAGMA foreign_keys = OFF');
+  try {
+    transaction(db, () => {
+      for (const table of tables) db.exec(`DELETE FROM "${table.name}"`);
+      db.exec("DELETE FROM sqlite_sequence");
+    });
+  } finally {
+    db.exec('PRAGMA foreign_keys = ON');
   }
+  let files = 0;
+  try {
+    for (const name of readdirSync(upload_dir)) {
+      if (name === '.gitkeep') continue;
+      rmSync(path.join(upload_dir, name), { recursive: true, force: true });
+      files += 1;
+    }
+  } catch {
+    files = 0;
+  }
+  return { tables: tables.length, files };
 }
 
 const is_main = process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href;
 
-if (is_main) {
+async function main(): Promise<void> {
   const db = open_db(config.dbPath);
-  run_seed(db, {
+  const reset = process.argv.includes('--reset');
+  const info = process.argv.includes('--info');
+
+  if (reset) {
+    const result = reset_data(db, config.uploadDir);
+    console.log(`wiped ${result.tables} tables and ${result.files} uploaded files`);
+    console.log('run npm run seed to create the admin again');
+    return;
+  }
+
+  const { admin_created } = await run_seed(db, {
     admin_email: config.seedAdminEmail,
     admin_password: config.seedAdminPassword,
-    demo: process.argv.includes('--demo'),
-  })
-    .then(({ admin_created }) => {
-      console.log(
-        admin_created
-          ? `created admin ${config.seedAdminEmail}`
-          : `admin ${config.seedAdminEmail} already exists, role confirmed`,
-      );
-    })
-    .catch((err: unknown) => {
-      console.error(err instanceof Error ? err.message : err);
-      process.exitCode = 1;
-    });
+    admin_name: config.seedAdminName,
+  });
+  console.log(
+    admin_created
+      ? `created admin ${config.seedAdminEmail} (${config.seedAdminName})`
+      : `admin ${config.seedAdminEmail} already exists, role confirmed`,
+  );
+
+  if (info) {
+    const { seed_mockup, MOCK_PASSWORD } = await import('./mockup');
+    const result = await seed_mockup(db, config.uploadDir);
+    if (!result) {
+      console.log('mockup information is already loaded, run npm run seed:reset first to load it again');
+      return;
+    }
+    console.log(`loaded ${result.events} events, ${result.users} applicants and ${result.applications} applications`);
+    console.log(`applicant accounts use the password ${MOCK_PASSWORD}, for example ${result.sample_email}`);
+  }
+}
+
+if (is_main) {
+  main().catch((err: unknown) => {
+    console.error(err instanceof Error ? err.message : err);
+    process.exitCode = 1;
+  });
 }
