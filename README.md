@@ -40,3 +40,8 @@ This is a local school project, there is no deployment or hosting config. The de
 - Added profile pictures that replace the initial circles, and renamed the apply media to talent entry.
 - Hid the native browser controls in every browser and added a custom calendar and date time field.
 - Remastered the applicant detail view and fixed the status tags.
+
+### v0.4 (2026-11-29) Seed Scripts
+
+- Added `npm run seed` for the admin, `npm run seed:info` for mockup information and `npm run seed:reset` to wipe everything.
+- Moved all sample records out of the app code, they now only come from the seed scripts.

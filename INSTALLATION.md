@@ -19,8 +19,9 @@ Edit `backend/.env` and set at least:
 
 | Variable | What it does |
 | --- | --- |
-| `SEED_ADMIN_EMAIL` | the email of the first admin, created by `npm run seed` |
-| `SEED_ADMIN_PASSWORD` | the password of that admin, change it |
+| `SEED_ADMIN_EMAIL` | the email of the first admin, `admin@local.com` by default |
+| `SEED_ADMIN_PASSWORD` | the password of that admin, `admin777` by default, change it |
+| `SEED_ADMIN_NAME` | the display name of that admin, `John Ruenz` by default |
 | `FRONTEND_ORIGIN` | the browser origins allowed by cors, comma separated |
 | `ALLOW_LAN_ORIGINS` | `true` lets other devices on the network use the app |
 | `MAX_UPLOAD_MB` | the upload limit, 10 MB by default |
@@ -50,7 +51,9 @@ npm run dev
 - Frontend: http://localhost:6003
 - The frontend proxies `/api` to the backend, so another device on the network only needs port 6003.
 - The database is `backend/data/audition.db` and the uploads are in `backend/uploads`.
-- `npm run seed:demo` loads the demo records on top of the first admin.
+- `npm run seed` creates the admin. It is safe to run again.
+- `npm run seed:info` creates the admin and loads mockup information for a presentation: three events with categories and stages, 18 applicants and their applications in every state. Applicant accounts use the password `mockup777`, for example `mia.santos@mock.local`.
+- `npm run seed:reset` wipes every table and every uploaded file, including the admin. Run `npm run seed` afterwards.
 
 ## Checks
 

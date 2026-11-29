@@ -20,15 +20,14 @@ npm install
 cp .env.example .env
 ```
 
-edit `.env` and set `SEED_ADMIN_PASSWORD` to a real password. then:
+the admin defaults are `admin@local.com`, `admin777` and `John Ruenz`, set `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` and `SEED_ADMIN_NAME` in `.env` to change them. then:
 
 ```
 npm run seed
-npm run seed:demo
 npm run dev
 ```
 
-`seed` creates the first admin. `seed:demo` does the same and adds a demo event with two categories and three stages each. both are safe to run again.
+`seed` creates the first admin and is safe to run again. `seed:info` also loads mockup information (three events, 18 applicants in every state, generated pictures and talent entries) for presentations, and the applicant accounts use the password `mockup777`. `seed:reset` wipes every table and every uploaded file, admin included, so run `seed` after it. no records are hardcoded in the app itself, everything comes from these scripts.
 
 in a second terminal:
 
