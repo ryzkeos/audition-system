@@ -29,6 +29,9 @@ export function LandingPage() {
   return (
     <main className="landing">
       <div className="landing-halo" aria-hidden="true" />
+      <div className="landing-floor" aria-hidden="true">
+        <div className="landing-pool" />
+      </div>
       <div className="landing-stage landing-dim">
         <div className="landing-content">
           <Heading />
@@ -53,6 +56,11 @@ export function LandingPage() {
           </div>
         </div>
       </div>
+      <div className="landing-dust" aria-hidden="true" />
+      <div className="landing-footlights" aria-hidden="true" />
+      <div className="landing-curtain landing-curtain-left" aria-hidden="true" />
+      <div className="landing-curtain landing-curtain-right" aria-hidden="true" />
+      <div className="landing-valance" aria-hidden="true" />
     </main>
   );
 }
