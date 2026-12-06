@@ -50,3 +50,8 @@ This is a local school project, there is no deployment or hosting config. The de
 
 - Redesigned the stage board: stages now sit in a connected chain, each with a slot meter, pending, approved and rejected counts, and a labeled start queue button.
 - Added a totals row above the board, status rails on applicant cards, scroll snapping and a more compact layout on phones.
+
+### v0.6 (2026-12-07) Gold And Velvet Theme
+
+- Switched the app accent from blue to the brass gold of the home page, with a deeper gold in light mode and warmer neutral surfaces.
+- Added a velvet red brand edge under the header, and moved the warning color to orange so it stays apart from the gold accent.
