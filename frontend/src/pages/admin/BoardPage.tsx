@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { admin_api } from '../../api/admin';
 import type { Card, Stage, Status } from '../../api/types';
@@ -201,28 +201,54 @@ export function BoardPage() {
             />
           ) : (
             <>
-              <div className="board">
+              <dl className="board-summary" aria-label="Category Totals">
+                <div>
+                  <dt>Stages</dt>
+                  <dd>{stages.length}</dd>
+                </div>
+                <div>
+                  <dt>In Chain</dt>
+                  <dd>{stages.reduce((n, s) => n + s.counts.total, 0)}</dd>
+                </div>
+                <div>
+                  <dt>Approved</dt>
+                  <dd>
+                    {stages.reduce((n, s) => n + s.approved, 0)}/{stages.reduce((n, s) => n + s.quota, 0)}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Stages Full</dt>
+                  <dd>{stages.filter((s) => s.full).length}</dd>
+                </div>
+              </dl>
+              <div className="board" role="group" aria-label="Stage Chain">
                 {stages.map((stage, index) => (
-                  <StageColumn
-                    key={stage.id}
-                    stage={stage}
-                    is_first={index === 0}
-                    is_last={index === stages.length - 1}
-                    version={version}
-                    status={status}
-                    q={q}
-                    onOpen={(card) => setPicked({ card, stage })}
-                    onApprove={(card) => void run(() => admin_api.approve(card.id), `${card.name} approved`)}
-                    onReorder={(card_id, position) =>
-                      void run(() => admin_api.reorder(card_id, position), `Moved to Position ${position}`)
-                    }
-                    onQueue={setQueueStage}
-                    onEdit={(s) => setStageForm({ stage: s })}
-                    onDelete={setStageDelete}
-                    onShift={(s, direction) =>
-                      void run(() => admin_api.reorder_stage(s.id, s.position + direction), `${s.name} moved`)
-                    }
-                  />
+                  <Fragment key={stage.id}>
+                    {index > 0 ? (
+                      <span className="board-link" aria-hidden="true">
+                        <Icon name="arrow-right" size={16} />
+                      </span>
+                    ) : null}
+                    <StageColumn
+                      stage={stage}
+                      is_first={index === 0}
+                      is_last={index === stages.length - 1}
+                      version={version}
+                      status={status}
+                      q={q}
+                      onOpen={(card) => setPicked({ card, stage })}
+                      onApprove={(card) => void run(() => admin_api.approve(card.id), `${card.name} approved`)}
+                      onReorder={(card_id, position) =>
+                        void run(() => admin_api.reorder(card_id, position), `Moved to Position ${position}`)
+                      }
+                      onQueue={setQueueStage}
+                      onEdit={(s) => setStageForm({ stage: s })}
+                      onDelete={setStageDelete}
+                      onShift={(s, direction) =>
+                        void run(() => admin_api.reorder_stage(s.id, s.position + direction), `${s.name} moved`)
+                      }
+                    />
+                  </Fragment>
                 ))}
               </div>
             </>
