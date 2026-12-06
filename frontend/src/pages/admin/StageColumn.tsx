@@ -136,11 +136,16 @@ export function StageColumn(props: StageColumnProps) {
           </div>
         </dl>
         <div className="stage-tools">
-          <button type="button" className="btn btn-sm stage-play" onClick={() => props.onQueue(stage)}>
-            <Icon name="play" size={16} />
-            Start Queue
-          </button>
           <span className="stage-tools-group">
+            <button
+              type="button"
+              className="btn btn-icon btn-sm"
+              aria-label={`Start Queue for ${stage.name}`}
+              title="Start Queue"
+              onClick={() => props.onQueue(stage)}
+            >
+              <Icon name="play" />
+            </button>
             <button
               type="button"
               className="btn btn-quiet btn-icon btn-sm"
