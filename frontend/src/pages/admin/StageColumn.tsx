@@ -25,6 +25,31 @@ interface StageColumnProps {
 }
 
 const PAGE_SIZE = 8;
+const MAX_PIPS = 24;
+
+function SlotMeter({ approved, quota }: { approved: number; quota: number }) {
+  if (quota > MAX_PIPS || quota < 1) return <QuotaBar approved={approved} quota={quota} />;
+  const filled = Math.min(approved, quota);
+  return (
+    <div className="slot-meter">
+      <div
+        className="slot-pips"
+        role="progressbar"
+        aria-valuemin={0}
+        aria-valuemax={quota}
+        aria-valuenow={filled}
+        aria-label={`${approved} of ${quota} Slots Approved`}
+      >
+        {Array.from({ length: quota }, (_, i) => (
+          <span key={i} className="slot-pip" data-filled={i < filled ? 'true' : undefined} />
+        ))}
+      </div>
+      <span className="slot-text">
+        {approved}/{quota}
+      </span>
+    </div>
+  );
+}
 
 export function StageColumn(props: StageColumnProps) {
   const { stage, status, q, version } = props;
@@ -78,28 +103,49 @@ export function StageColumn(props: StageColumnProps) {
 
   return (
     <section className="stage-col" data-full={stage.full ? 'true' : undefined} aria-label={`Stage ${stage.position}: ${stage.name}`}>
-      <div className="stage-head">
+      <header className="stage-head">
         <div className="stage-title">
-          <h3>
-            <span className="chain-pos">{stage.position}</span>
-            <span className="ellipsis" title={stage.name}>
-              {stage.name}
-            </span>
+          <span className="chain-pos">{stage.position}</span>
+          <h3 className="ellipsis" title={stage.name}>
+            {stage.name}
           </h3>
-          <div className="stage-tools">
-            <button
-              type="button"
-              className="btn btn-icon btn-sm"
-              aria-label={`Start Queue for ${stage.name}`}
-              title="Start Queue"
-              onClick={() => props.onQueue(stage)}
-            >
-              <Icon name="play" />
-            </button>
+          {stage.full ? (
+            <span className="stage-full-tag">
+              <Icon name="check" size={12} />
+              Full
+            </span>
+          ) : null}
+        </div>
+        <SlotMeter approved={stage.approved} quota={stage.quota} />
+        <dl className="stage-counts">
+          <div data-tone="pending">
+            <dt>Pending</dt>
+            <dd>{stage.counts.pending}</dd>
+          </div>
+          <div data-tone="approved">
+            <dt>Approved</dt>
+            <dd>{stage.approved}</dd>
+          </div>
+          <div data-tone="rejected">
+            <dt>Rejected</dt>
+            <dd>{stage.counts.rejected}</dd>
+          </div>
+          <div>
+            <dt>Pass Score</dt>
+            <dd>{stage.pass_score}</dd>
+          </div>
+        </dl>
+        <div className="stage-tools">
+          <button type="button" className="btn btn-sm stage-play" onClick={() => props.onQueue(stage)}>
+            <Icon name="play" size={16} />
+            Start Queue
+          </button>
+          <span className="stage-tools-group">
             <button
               type="button"
               className="btn btn-quiet btn-icon btn-sm"
               aria-label={`Move ${stage.name} Earlier`}
+              title="Move Earlier"
               disabled={props.is_first}
               onClick={() => props.onShift(stage, -1)}
             >
@@ -109,33 +155,33 @@ export function StageColumn(props: StageColumnProps) {
               type="button"
               className="btn btn-quiet btn-icon btn-sm"
               aria-label={`Move ${stage.name} Later`}
+              title="Move Later"
               disabled={props.is_last}
               onClick={() => props.onShift(stage, 1)}
             >
               <Icon name="chevron-right" />
             </button>
-            <button type="button" className="btn btn-quiet btn-icon btn-sm" aria-label={`Edit ${stage.name}`} onClick={() => props.onEdit(stage)}>
+            <button
+              type="button"
+              className="btn btn-quiet btn-icon btn-sm"
+              aria-label={`Edit ${stage.name}`}
+              title="Edit Stage"
+              onClick={() => props.onEdit(stage)}
+            >
               <Icon name="edit" />
             </button>
-            <button type="button" className="btn btn-quiet btn-icon btn-sm" aria-label={`Delete ${stage.name}`} onClick={() => props.onDelete(stage)}>
+            <button
+              type="button"
+              className="btn btn-quiet btn-icon btn-sm"
+              aria-label={`Delete ${stage.name}`}
+              title="Delete Stage"
+              onClick={() => props.onDelete(stage)}
+            >
               <Icon name="trash" />
             </button>
-          </div>
+          </span>
         </div>
-        <QuotaBar approved={stage.approved} quota={stage.quota} />
-        <div className="stage-meta">
-          <span>Pass Score {stage.pass_score}</span>
-          <span>{stage.counts.total} in Chain</span>
-          <span>{stage.counts.pending} Pending</span>
-          <span>{stage.counts.rejected} Rejected</span>
-          <span>{stage.approved} Approved</span>
-          {stage.full ? (
-            <strong className="ok-text">Stage Full</strong>
-          ) : (
-            <span>{Math.max(0, stage.quota - stage.approved)} Open Slots</span>
-          )}
-        </div>
-      </div>
+      </header>
 
       <div className="stage-body">
         {cards.error && !data ? (
@@ -157,6 +203,7 @@ export function StageColumn(props: StageColumnProps) {
                     ) : null}
                     <div
                       className="app-card"
+                      data-status={card.status}
                       data-dragging={drag_id === card.id ? 'true' : undefined}
                       data-over={over_id === card.id ? 'true' : undefined}
                       draggable

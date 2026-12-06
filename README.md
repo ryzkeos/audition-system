@@ -45,3 +45,8 @@ This is a local school project, there is no deployment or hosting config. The de
 
 - Added `npm run seed` for the admin, `npm run seed:info` for mockup information and `npm run seed:reset` to wipe everything.
 - Moved all sample records out of the app code, they now only come from the seed scripts.
+
+### v0.5 (2026-12-07) Stage Board Redesign
+
+- Redesigned the stage board: stages now sit in a connected chain, each with a slot meter, pending, approved and rejected counts, and a labeled start queue button.
+- Added a totals row above the board, status rails on applicant cards, scroll snapping and a more compact layout on phones.
